@@ -4,6 +4,62 @@ import AddTextPanel from './AddTextPanel';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 
+const PREDEFINED_SIZES = [
+  { label: '7×9', w: 7, h: 9 },
+  { label: '8×10', w: 8, h: 10 },
+  { label: '9×12', w: 9, h: 12 },
+  { label: '10×15', w: 10, h: 15 },
+  { label: '11×15', w: 11, h: 15 },
+  { label: '13×18', w: 13, h: 18 },
+  { label: '18×24', w: 18, h: 24 },
+];
+
+const INCISIONI_CATEGORIES = [
+  {
+    id: 'fotoscavo',
+    name: 'Foto scavo',
+    subtypes: [
+      { id: 'ovale-01', name: 'Ovale', imageUrl: '/accessori/ovale-inc-01.png' },
+      { id: 'ovale-03', name: 'Ovale cornice', imageUrl: '/accessori/ovale-inc-03.png' },
+      { id: 'rett-02', name: 'Rettangolare', imageUrl: '/accessori/rett-inc-02.png' },
+      { id: 'rett-04', name: 'Rettangolare cornice', imageUrl: '/accessori/rett-inc-04.png' },
+    ],
+  },
+  {
+    id: 'sculture',
+    name: 'Sculture',
+    subtypes: [
+      { id: 'mad-01', name: 'Madonna profilo', imageUrl: '/accessori/MAD.01.png' },
+      { id: 'mad-02', name: 'Madonna', imageUrl: '/accessori/MAD.02.png' },
+    ],
+  },
+  {
+    id: 'sacre',
+    name: 'Immagini sacre',
+    subtypes: [
+      { id: 'cro-01', name: 'Croce', imageUrl: '/accessori/cro.01.png' },
+    ],
+  },
+];
+
+const ACCESSORIES = [
+  { id: 'vaso-loculo', name: 'Vaso Loculo', heightCm: 20, imageUrl: '/accessori/vaso-loculo.png' },
+  { id: 'flor33', name: 'Rose', heightCm: 25, imageUrl: '/accessori/flor33.png' },
+];
+
+const IMAGE_COLORS = ['#333333', '#c9a227', '#8B4513', '#C0C0C0', '#000000'];
+
+const getHueRotate = (color: string) => {
+  const map: Record<string, number> = {
+    '#333333': 0,
+    '#c9a227': 40,
+    '#8B4513': 20,
+    '#C0C0C0': 0,
+    '#000000': 0,
+  };
+  return map[color] || 0;
+};
+
 export default function Editor() {
   const {
     dimensions,
@@ -20,42 +76,39 @@ export default function Editor() {
   const [showAddText, setShowAddText] = useState(false);
   const [showAccessories, setShowAccessories] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showIncisioni, setShowIncisioni] = useState(false);
+  const [showBorchie, setShowBorchie] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'size'>('category');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubtype, setSelectedSubtype] = useState<any>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const scale = 4; // 1 cm = 4 px
-
-  const ACCESSORIES = [
-    { id: 'fiore1', name: 'Ramo fiorito', heightCm: 28, imageUrl: '/accessori/fiore1.png' },
-    { id: 'madonna', name: 'Madonna', heightCm: 22, imageUrl: '/accessori/madonna.png' },
-    { id: 'rose', name: 'Angolo rose', heightCm: 25, imageUrl: '/accessori/rose.png' },
-    { id: 'vaso20', name: 'Vaso H20', heightCm: 20, imageUrl: '/accessori/vaso-h20.png' },
-  ];
+  const availableWidth = window.innerWidth - 40;
+  const availableHeight = window.innerHeight - 140;
+  const scale = Math.min(
+    availableWidth / (dimensions?.width || 80),
+    availableHeight / (dimensions?.height || 70),
+    8
+  );
 
   const saveToFirebase = async () => {
     const user = auth.currentUser;
-    if (!user) {
-      alert('Devi essere loggato per salvare');
-      return;
-    }
-
-    const composition = {
-      userId: user.uid,
-      userEmail: user.email,
-      nomeDefunto: projectInfo?.nomeDefunto || 'Senza nome',
-      dimensions,
-      material,
-      objects,
-      totalPrice,
-      createdAt: serverTimestamp(),
-    };
-
+    if (!user) return;
     try {
-      await addDoc(collection(db, 'composizioni'), composition);
-      alert('Composizione salvata su cloud!');
+      await addDoc(collection(db, 'composizioni'), {
+        userId: user.uid,
+        userEmail: user.email,
+        nomeDefunto: projectInfo?.nomeDefunto || 'Senza nome',
+        dimensions,
+        material,
+        objects,
+        totalPrice,
+        createdAt: serverTimestamp(),
+      });
+      alert('Salvato');
     } catch (error) {
       console.error(error);
-      alert('Errore nel salvataggio');
     }
   };
 
@@ -85,168 +138,329 @@ export default function Editor() {
     document.addEventListener('mouseup', onMouseUp);
   };
 
+  const addIncisione = (size?: { w: number; h: number }) => {
+    if (!selectedSubtype) return;
+    
+    const heightCm = size ? size.h : 15;
+    
+    addObject({
+      id: crypto.randomUUID(),
+      type: 'image',
+      imageUrl: selectedSubtype.imageUrl,
+      x: 5,
+      y: 5,
+      fixedHeightPx: heightCm * scale,
+      lockedSize: !!size,
+      accessoryName: selectedSubtype.name,
+      scaleX: 1,
+      rotation: 0,
+    });
+    closeIncisioni();
+  };
+
+  const closeIncisioni = () => {
+    setShowIncisioni(false);
+    setIncisioniStep('category');
+    setSelectedCategory(null);
+    setSelectedSubtype(null);
+  };
+
+  const addBorchia = () => {
+    addObject({
+      id: crypto.randomUUID(),
+      type: 'image',
+      imageUrl: '/accessori/borchia.png',
+      x: 2,
+      y: 2,
+      fixedHeightPx: 3 * scale,
+      lockedSize: true,
+      accessoryName: 'Borchia',
+    });
+    setShowBorchie(false);
+  };
+
+  const flipSelected = () => {
+    if (!selectedId) return;
+    const obj = objects.find((o) => o.id === selectedId);
+    if (!obj) return;
+    updateObject(selectedId, { scaleX: obj.scaleX === -1 ? 1 : -1 });
+  };
+
+  const rotateSelected = () => {
+    if (!selectedId) return;
+    const obj = objects.find((o) => o.id === selectedId);
+    if (!obj) return;
+    updateObject(selectedId, { rotation: ((obj.rotation || 0) + 90) % 360 });
+  };
+
   if (!dimensions) return null;
 
   const widthPx = dimensions.width * scale;
   const heightPx = dimensions.height * scale;
 
+  const btnStyle: React.CSSProperties = {
+    padding: '8px 14px',
+    border: '1px solid #e0e0e0',
+    borderRadius: 8,
+    background: 'white',
+    cursor: 'pointer',
+    fontSize: 13,
+    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+  };
+
   return (
-    <div style={{ padding: 20 }}>
-      <div style={{ marginBottom: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => setStep('dimensions')}>← Indietro</button>
-        <button onClick={() => setShowAddText(true)}>+ Aggiungi testo</button>
-        <button onClick={() => setShowAccessories(true)}>Accessori</button>
-        <button onClick={() => setShowTemplates(true)}>Proposte</button>
-        <button onClick={saveToFirebase} style={{ background: '#2e7d32', color: 'white' }}>
-          Salva su Cloud
-        </button>
-        <div style={{ marginLeft: 'auto', fontWeight: 600 }}>
-          Totale: € {totalPrice.toFixed(2)}
-        </div>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
+      <div style={{ padding: '10px 16px', background: 'white', borderBottom: '1px solid #eee', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button style={btnStyle} onClick={() => setStep('dimensions')}>← Indietro</button>
+        <button style={btnStyle} onClick={() => setShowAddText(true)}>+ Testo</button>
+        <button style={btnStyle} onClick={() => setShowAccessories(true)}>Accessori</button>
+        <button style={btnStyle} onClick={() => setShowTemplates(true)}>Proposte</button>
+        <button style={btnStyle} onClick={() => setShowIncisioni(true)}>Incisioni</button>
+        <button style={btnStyle} onClick={() => setShowBorchie(true)}>Borchie</button>
+        <button style={{ ...btnStyle, background: '#2e7d32', color: 'white', border: 'none' }} onClick={saveToFirebase}>Salva</button>
+        <div style={{ marginLeft: 'auto', fontWeight: 600 }}>€ {totalPrice.toFixed(2)}</div>
       </div>
 
       {projectInfo && (
-        <div style={{ marginBottom: 12, fontSize: 14, color: '#555' }}>
+        <div style={{ padding: '6px 16px', fontSize: 13, color: '#666', background: 'white', borderBottom: '1px solid #eee' }}>
           <strong>{projectInfo.nomeDefunto}</strong>
           {projectInfo.borchie && ' · Borchie'}
-          {projectInfo.numeroDefunti > 1 && ` · ${projectInfo.numeroDefunti} defunti`}
         </div>
       )}
 
-      <div
-        ref={canvasRef}
-        style={{
-          position: 'relative',
-          width: widthPx,
-          height: heightPx,
-          background: material?.color || '#f5f5f5',
-          border: '1px solid #ccc',
-          margin: '0 auto',
-          overflow: 'hidden',
-        }}
-        onClick={() => setSelectedId(null)}
-      >
-        {objects.map((obj) => {
-          const isSelected = selectedId === obj.id;
-          const style: React.CSSProperties = {
-            position: 'absolute',
-            left: obj.x * scale,
-            top: obj.y * scale,
-            cursor: 'move',
-            userSelect: 'none',
-            border: isSelected ? '2px solid #2196f3' : 'none',
-          };
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+        <div
+          ref={canvasRef}
+          style={{
+            position: 'relative',
+            width: widthPx,
+            height: heightPx,
+            background: material?.color || '#f0ece7',
+            border: '1px solid #ddd',
+            boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+          }}
+          onClick={() => setSelectedId(null)}
+        >
+          {objects.map((obj) => {
+            const isSelected = selectedId === obj.id;
+            const style: React.CSSProperties = {
+              position: 'absolute',
+              left: obj.x * scale,
+              top: obj.y * scale,
+              cursor: 'move',
+              userSelect: 'none',
+              outline: isSelected ? '2px solid #2196f3' : 'none',
+            };
 
-          if (obj.type === 'text') {
-            return (
-              <div
-                key={obj.id}
-                style={{
-                  ...style,
-                  fontSize: (obj.fontSizeCm || 2.5) * scale,
-                  fontFamily: obj.fontFamily || 'serif',
-                  color: obj.color || '#333',
-                  whiteSpace: 'pre-line',
-                  lineHeight: 1.15,
-                  textShadow: obj.color === '#c9a227' 
-                    ? '1px 1px 1px #8a7018, 0 0 3px rgba(255,215,0,0.5)' 
-                    : '1px 1px 2px rgba(0,0,0,0.3)',
-                }}
-                onMouseDown={(e) => handleMouseDown(e, obj.id)}
-              >
-                {obj.text}
-              </div>
-            );
-          }
+            if (obj.type === 'text') {
+              return (
+                <div
+                  key={obj.id}
+                  style={{
+                    ...style,
+                    fontSize: (obj.fontSizeCm || 2.5) * scale,
+                    fontFamily: obj.fontFamily || 'serif',
+                    color: obj.color || '#333',
+                    whiteSpace: 'pre-line',
+                    lineHeight: 1.15,
+                  }}
+                  onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                >
+                  {obj.text}
+                </div>
+              );
+            }
 
-          if (obj.type === 'image' && obj.imageUrl) {
-            const imgHeight = (obj.fixedHeightPx || 100);
-            return (
-              <img
-                key={obj.id}
-                src={obj.imageUrl}
-                alt=""
-                style={{
-                  ...style,
-                  height: imgHeight,
-                  width: 'auto',
-                  transform: obj.scaleX === -1 ? 'scaleX(-1)' : undefined,
-                }}
-                onMouseDown={(e) => handleMouseDown(e, obj.id)}
-              />
-            );
-          }
+            if (obj.type === 'image' && obj.imageUrl) {
+              return (
+                <img
+                  key={obj.id}
+                  src={obj.imageUrl}
+                  alt=""
+                  style={{
+                    ...style,
+                    height: obj.fixedHeightPx || 100,
+                    width: 'auto',
+                    transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
+                    filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
+                  }}
+                  onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                />
+              );
+            }
 
-          return null;
-        })}
+            return null;
+          })}
+        </div>
       </div>
 
       {selectedId && (
-        <div style={{ marginTop: 12, textAlign: 'center' }}>
-          <button onClick={() => removeObject(selectedId)} style={{ color: 'red' }}>
-            Elimina elemento
-          </button>
+        <div style={{ textAlign: 'center', padding: 8, background: 'white', borderTop: '1px solid #eee', display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button style={btnStyle} onClick={flipSelected}>Specchia</button>
+          <button style={btnStyle} onClick={rotateSelected}>Ruota</button>
+          <button style={btnStyle} onClick={() => removeObject(selectedId)}>Elimina</button>
+          
+          <span style={{ marginLeft: 16, fontSize: 13 }}>Colore:</span>
+          {IMAGE_COLORS.map((c) => (
+            <div
+              key={c}
+              onClick={() => updateObject(selectedId, { color: c })}
+              style={{
+                width: 24,
+                height: 24,
+                background: c,
+                borderRadius: 4,
+                cursor: 'pointer',
+                border: '1px solid #ccc',
+              }}
+            />
+          ))}
         </div>
       )}
 
-      {showAddText && (
-        <AddTextPanel onClose={() => setShowAddText(false)} />
+      {showAddText && <AddTextPanel onClose={() => setShowAddText(false)} />}
+
+      {showIncisioni && (
+        <div style={modalOverlay}>
+          <div style={{ ...modalContent, maxWidth: 600 }}>
+            <h3 style={{ marginTop: 0 }}>Incisioni</h3>
+
+            {incisioniStep === 'category' && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                {INCISIONI_CATEGORIES.map((cat) => (
+                  <div
+                    key={cat.id}
+                    style={{ border: '1px solid #eee', borderRadius: 8, padding: 16, textAlign: 'center', cursor: 'pointer' }}
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      setIncisioniStep('subtype');
+                    }}
+                  >
+                    <div style={{ fontWeight: 600 }}>{cat.name}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {incisioniStep === 'subtype' && selectedCategory && (
+              <>
+                <button style={{ ...btnStyle, marginBottom: 12 }} onClick={() => setIncisioniStep('category')}>← Indietro</button>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                  {INCISIONI_CATEGORIES.find((c) => c.id === selectedCategory)?.subtypes.map((sub) => (
+                    <div
+                      key={sub.id}
+                      style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, textAlign: 'center', cursor: 'pointer' }}
+                      onClick={() => {
+                        setSelectedSubtype(sub);
+                        if (selectedCategory === 'fotoscavo') {
+                          setIncisioniStep('size');
+                        } else {
+                          addIncisione();
+                        }
+                      }}
+                    >
+                      <img src={sub.imageUrl} alt={sub.name} style={{ height: 60, objectFit: 'contain' }} />
+                      <div style={{ fontSize: 12, marginTop: 4 }}>{sub.name}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {incisioniStep === 'size' && (
+              <>
+                <button style={{ ...btnStyle, marginBottom: 12 }} onClick={() => setIncisioniStep('subtype')}>← Indietro</button>
+                <p style={{ fontSize: 13, color: '#666' }}>Scegli misura</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+                  {PREDEFINED_SIZES.map((s) => (
+                    <button key={s.label} style={btnStyle} onClick={() => addIncisione(s)}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <button style={{ ...btnStyle, marginTop: 20 }} onClick={closeIncisioni}>Chiudi</button>
+          </div>
+        </div>
+      )}
+
+      {showBorchie && (
+        <div style={modalOverlay}>
+          <div style={modalContent}>
+            <h3>Borchie</h3>
+            <button style={btnStyle} onClick={addBorchia}>Aggiungi borchia</button>
+            <button style={{ ...btnStyle, marginTop: 16 }} onClick={() => setShowBorchie(false)}>Chiudi</button>
+          </div>
+        </div>
       )}
 
       {showAccessories && (
-        <div style={modalStyle}>
-          <h3>Accessori</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
-            {ACCESSORIES.map((acc) => (
-              <div
-                key={acc.id}
-                onClick={() => {
-                  addObject({
-                    id: crypto.randomUUID(),
-                    type: 'image',
-                    imageUrl: acc.imageUrl,
-                    x: 5,
-                    y: 5,
-                    fixedHeightPx: acc.heightCm * scale,
-                    lockedSize: true,
-                    accessoryName: acc.name,
-                  });
-                  setShowAccessories(false);
-                }}
-                style={{ cursor: 'pointer', textAlign: 'center' }}
-              >
-                <img src={acc.imageUrl} alt={acc.name} style={{ height: 80 }} />
-                <div>{acc.name}</div>
-                <small>{acc.heightCm} cm</small>
-              </div>
-            ))}
+        <div style={modalOverlay}>
+          <div style={modalContent}>
+            <h3>Accessori</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+              {ACCESSORIES.map((acc) => (
+                <div
+                  key={acc.id}
+                  onClick={() => {
+                    addObject({
+                      id: crypto.randomUUID(),
+                      type: 'image',
+                      imageUrl: acc.imageUrl,
+                      x: 5,
+                      y: 5,
+                      fixedHeightPx: acc.heightCm * scale,
+                      lockedSize: true,
+                      accessoryName: acc.name,
+                      scaleX: 1,
+                      rotation: 0,
+                    });
+                    setShowAccessories(false);
+                  }}
+                  style={{ cursor: 'pointer', textAlign: 'center', border: '1px solid #eee', borderRadius: 8, padding: 8 }}
+                >
+                  <img src={acc.imageUrl} alt={acc.name} style={{ height: 70 }} />
+                  <div style={{ fontSize: 13 }}>{acc.name}</div>
+                  <small style={{ color: '#888' }}>{acc.heightCm} cm</small>
+                </div>
+              ))}
+            </div>
+            <button style={{ ...btnStyle, marginTop: 16 }} onClick={() => setShowAccessories(false)}>Chiudi</button>
           </div>
-          <button onClick={() => setShowAccessories(false)} style={{ marginTop: 16 }}>
-            Chiudi
-          </button>
         </div>
       )}
 
       {showTemplates && (
-        <div style={modalStyle}>
-          <h3>Proposte</h3>
-          <p>In arrivo...</p>
-          <button onClick={() => setShowTemplates(false)}>Chiudi</button>
+        <div style={modalOverlay}>
+          <div style={modalContent}>
+            <h3>Proposte</h3>
+            <p>In arrivo...</p>
+            <button style={btnStyle} onClick={() => setShowTemplates(false)}>Chiudi</button>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-const modalStyle: React.CSSProperties = {
+const modalOverlay: React.CSSProperties = {
   position: 'fixed',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  background: 'rgba(0,0,0,0.5)',
+  inset: 0,
+  background: 'rgba(0,0,0,0.45)',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
   zIndex: 1000,
+};
+
+const modalContent: React.CSSProperties = {
+  background: 'white',
+  padding: 24,
+  borderRadius: 12,
+  maxWidth: 500,
+  width: '90%',
+  maxHeight: '80vh',
+  overflow: 'auto',
 };
