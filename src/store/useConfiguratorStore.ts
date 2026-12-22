@@ -7,12 +7,14 @@ export interface ProjectInfo {
   borchie: boolean;
 }
 
+type Step = 'dimensions' | 'material' | 'editor';
+
 interface Store extends ConfiguratorState {
   projectInfo: ProjectInfo | null;
   setProjectInfo: (info: ProjectInfo) => void;
   setDimensions: (dimensions: { width: number; height: number }) => void;
   setMaterial: (material: any) => void;
-  setStep: (step: string) => void;
+  setStep: (step: Step) => void;
   addObject: (obj: CanvasObject) => void;
   updateObject: (id: string, updates: Partial<CanvasObject>) => void;
   removeObject: (id: string) => void;
@@ -35,7 +37,7 @@ const calculatePrice = (objects: CanvasObject[]): number => {
 };
 
 export const useConfiguratorStore = create<Store>((set, get) => ({
-  step: 'dimensions',
+  step: 'dimensions' as Step,
   dimensions: null,
   material: null,
   objects: [],
@@ -78,7 +80,7 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
 
   reset: () =>
     set({
-      step: 'dimensions',
+      step: 'dimensions' as Step,
       dimensions: null,
       material: null,
       objects: [],
