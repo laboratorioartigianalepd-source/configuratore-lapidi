@@ -43,40 +43,17 @@ const TEMPLATES = [
 ];
 
 const ACCESSORIES = [
-  { 
-    id: 'fiore1', 
-    name: 'Ramo fiorito', 
-    heightCm: 28, 
-    preview: '/accessori/fiore1.png', 
-    imageUrl: '/accessori/fiore1.png' 
-  },
-  { 
-    id: 'madonna', 
-    name: 'Madonna', 
-    heightCm: 22, 
-    preview: '/accessori/madonna.png', 
-    imageUrl: '/accessori/madonna.png' 
-  },
-  { 
-    id: 'rose', 
-    name: 'Angolo rose', 
-    heightCm: 25, 
-    preview: '/accessori/rose.png', 
-    imageUrl: '/accessori/rose.png' 
-  },
-  { 
-    id: 'vaso20', 
-    name: 'Vaso H20', 
-    heightCm: 20, 
-    preview: '/accessori/vaso-h20.png', 
-    imageUrl: '/accessori/vaso-h20.png' 
-  },
+  { id: 'fiore1', name: 'Ramo fiorito', heightCm: 28, preview: '/accessori/fiore1.png', imageUrl: '/accessori/fiore1.png' },
+  { id: 'madonna', name: 'Madonna', heightCm: 22, preview: '/accessori/madonna.png', imageUrl: '/accessori/madonna.png' },
+  { id: 'rose', name: 'Angolo rose', heightCm: 25, preview: '/accessori/rose.png', imageUrl: '/accessori/rose.png' },
+  { id: 'vaso20', name: 'Vaso H20', heightCm: 20, preview: '/accessori/vaso-h20.png', imageUrl: '/accessori/vaso-h20.png' },
 ];
 
 export default function Editor() {
   const dimensions = useConfiguratorStore((s) => s.dimensions);
   const objects = useConfiguratorStore((s) => s.objects);
   const totalPrice = useConfiguratorStore((s) => s.totalPrice);
+  const projectInfo = useConfiguratorStore((s) => s.projectInfo);
   const updateObject = useConfiguratorStore((s) => s.updateObject);
   const removeObject = useConfiguratorStore((s) => s.removeObject);
   const addObject = useConfiguratorStore((s) => s.addObject);
@@ -90,7 +67,7 @@ export default function Editor() {
   const [templateCategory, setTemplateCategory] = useState<'LOCULI' | 'CINERARI'>('LOCULI');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragging, setDragging] = useState<{ id: string; offsetX: number; offsetY: number } | null>(null);
-  const [title, setTitle] = useState('TEST CRISTIAN 1');
+  const [title, setTitle] = useState(projectInfo?.nomeDefunto || 'Senza nome');
   const [savedList, setSavedList] = useState<string[]>([]);
   const [extraCost, setExtraCost] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,6 +85,12 @@ export default function Editor() {
     const keys = Object.keys(localStorage).filter((k) => k.startsWith('comp_'));
     setSavedList(keys.map((k) => k.replace('comp_', '')));
   }, []);
+
+  useEffect(() => {
+    if (projectInfo?.nomeDefunto) {
+      setTitle(projectInfo.nomeDefunto);
+    }
+  }, [projectInfo]);
 
   if (!dimensions) return <div style={{ padding: 40 }}>Errore dati</div>;
 
@@ -180,7 +163,7 @@ export default function Editor() {
   };
 
   const saveComposition = () => {
-    const name = title.trim() || 'Senza nome';
+    const name = title.trim() || projectInfo?.nomeDefunto || 'Senza nome';
     const data = {
       title: name,
       dimensions,
@@ -188,6 +171,7 @@ export default function Editor() {
       objects,
       totalPrice,
       extraCost,
+      projectInfo,
     };
     localStorage.setItem('comp_' + name, JSON.stringify(data));
     setSavedList((prev) => Array.from(new Set([...prev, name])));
@@ -203,7 +187,7 @@ export default function Editor() {
     if (data.dimensions) setDimensions(data.dimensions);
     if (data.material) setMaterial(data.material);
     setExtraCost(data.extraCost || 0);
-    useConfiguratorStore.setState({ objects: data.objects || [] });
+    useConfiguratorStore.setState({ objects: data.objects || [], projectInfo: data.projectInfo || null });
     setSelectedId(null);
   };
 
@@ -215,7 +199,7 @@ export default function Editor() {
   };
 
   const addEngraving = () => {
-    alert('Funzione incisioni in arrivo.\nQui potrai scegliere elementi predefiniti (croci, fiori, madonne, ecc.).');
+    alert('Funzione incisioni in arrivo.');
   };
 
   const addHardware = () => {
@@ -389,6 +373,16 @@ export default function Editor() {
           })}
         </div>
 
+        {/* Note in basso */}
+        {projectInfo && (
+          <div style={notesBox}>
+            <strong>Note:</strong>
+            <div>Defunto: {projectInfo.nomeDefunto}</div>
+            <div>Numero defunti: {projectInfo.numeroDefunti}</div>
+            {projectInfo.borchie && <div>Presenza borchie</div>}
+          </div>
+        )}
+
         {selected && (
           <div style={controls}>
             {selected.type === 'text' && (
@@ -510,7 +504,17 @@ const canvasArea: React.CSSProperties = { flex: 1, display: 'flex', justifyConte
 const slab: React.CSSProperties = { position: 'relative', background: '#e8e8e8', boxShadow: '0 8px 24px rgba(0,0,0,0.15)', borderRadius: 4 };
 const controls: React.CSSProperties = { position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', background: 'white', padding: '10px 14px', borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.15)', zIndex: 10 };
 const ctrl: React.CSSProperties = { width: 32, height: 32, borderRadius: '50%', border: '1px solid #ddd', background: 'white', cursor: 'pointer', fontSize: 16 };
-
+const notesBox: React.CSSProperties = {
+  position: 'absolute',
+  bottom: 16,
+  left: 16,
+  background: 'rgba(255,255,255,0.92)',
+  padding: '10px 14px',
+  borderRadius: 8,
+  fontSize: 13,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+  maxWidth: 220,
+};
 const overlay: React.CSSProperties = {
   position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)',
   display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200,

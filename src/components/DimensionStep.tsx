@@ -4,38 +4,86 @@ import { useConfiguratorStore } from '../store/useConfiguratorStore';
 export default function DimensionStep() {
   const setDimensions = useConfiguratorStore((state) => state.setDimensions);
   const setStep = useConfiguratorStore((state) => state.setStep);
+  const setProjectInfo = useConfiguratorStore((state) => state.setProjectInfo);
 
+  const [nomeDefunto, setNomeDefunto] = useState('');
+  const [numeroDefunti, setNumeroDefunti] = useState(1);
+  const [borchie, setBorchie] = useState(false);
   const [width, setWidth] = useState(80);
   const [height, setHeight] = useState(70);
 
   const handleConfirm = () => {
+    if (!nomeDefunto.trim()) {
+      alert('Inserisci il nome del defunto');
+      return;
+    }
     if (width < 20 || height < 20) {
       alert('Le misure devono essere almeno 20 cm');
       return;
     }
+
+    setProjectInfo({
+      nomeDefunto: nomeDefunto.trim(),
+      numeroDefunti,
+      borchie,
+    });
+
     setDimensions({ width, height });
     setStep('material');
   };
 
   return (
     <div style={styles.container}>
-      {/* Logo */}
       <div style={styles.logoContainer}>
         <img
           src="/logo.png"
           alt="Logo"
           style={styles.logo}
           onError={(e) => {
-            // Se il logo non c'è ancora, nasconde l'immagine
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
       </div>
 
       <h1 style={styles.title}>Configuratore</h1>
-      <p style={styles.subtitle}>Inserisci le misure della lastra</p>
+      <p style={styles.subtitle}>Dati della lastra</p>
 
       <div style={styles.form}>
+        <div style={styles.field}>
+          <label style={styles.label}>Nome defunto *</label>
+          <input
+            type="text"
+            value={nomeDefunto}
+            onChange={(e) => setNomeDefunto(e.target.value)}
+            placeholder="Es. Mario Rossi"
+            style={styles.input}
+          />
+        </div>
+
+        <div style={styles.field}>
+          <label style={styles.label}>Numero defunti</label>
+          <input
+            type="number"
+            value={numeroDefunti}
+            onChange={(e) => setNumeroDefunti(Number(e.target.value))}
+            min={1}
+            max={6}
+            style={styles.input}
+          />
+        </div>
+
+        <div style={styles.field}>
+          <label style={styles.label}>
+            <input
+              type="checkbox"
+              checked={borchie}
+              onChange={(e) => setBorchie(e.target.checked)}
+              style={{ marginRight: 8 }}
+            />
+            Presenza borchie
+          </label>
+        </div>
+
         <div style={styles.field}>
           <label style={styles.label}>Larghezza (cm)</label>
           <input
@@ -102,10 +150,10 @@ const styles: { [key: string]: React.CSSProperties } = {
     padding: '30px 40px',
     borderRadius: 12,
     boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-    width: 320,
+    width: 340,
   },
   field: {
-    marginBottom: 18,
+    marginBottom: 16,
   },
   label: {
     display: 'block',

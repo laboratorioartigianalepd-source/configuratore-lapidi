@@ -1,78 +1,79 @@
-// src/store/useConfiguratorStore.ts
-
 import { create } from 'zustand';
-import { v4 as uuidv4 } from 'uuid';
 import type { ConfiguratorState, CanvasObject } from '../types';
 
-// === Prezzi (puoi modificarli quando vuoi) ===
-const PRICE_LETTER_SMALL = 4.50; // altezza < 2 cm
-const PRICE_LETTER_LARGE = 6.50; // altezza >= 2 cm
+export interface ProjectInfo {
+  nomeDefunto: string;
+  numeroDefunti: number;
+  borchie: boolean;
+}
+
+interface Store extends ConfiguratorState {
+  projectInfo: ProjectInfo | null;
+  setProjectInfo: (info: ProjectInfo) => void;
+  setDimensions: (dimensions: { width: number; height: number }) => void;
+  setMaterial: (material: any) => void;
+  setStep: (step: string) => void;
+  addObject: (obj: CanvasObject) => void;
+  updateObject: (id: string, updates: Partial<CanvasObject>) => void;
+  removeObject: (id: string) => void;
+  reset: () => void;
+}
+
+const PRICE_LETTER_SMALL = 4.5;
+const PRICE_LETTER_LARGE = 6.5;
 
 const calculatePrice = (objects: CanvasObject[]): number => {
-  let total = 0;
-
-  objects.forEach((obj) => {
-    if (obj.type === 'text' && obj.text && obj.fontSizeCm) {
-      const letterCount = obj.text.replace(/\s/g, '').length;
-      const unitPrice = obj.fontSizeCm < 2 ? PRICE_LETTER_SMALL : PRICE_LETTER_LARGE;
-      total += letterCount * unitPrice;
+  return objects.reduce((total, obj) => {
+    if (obj.type === 'text' && obj.text) {
+      const letters = obj.text.replace(/\s/g, '').length;
+      const size = obj.fontSizeCm || 2.5;
+      const pricePerLetter = size < 2 ? PRICE_LETTER_SMALL : PRICE_LETTER_LARGE;
+      return total + letters * pricePerLetter;
     }
-
-    if (obj.type === 'image' && typeof obj.price === 'number') {
-      total += obj.price;
-    }
-  });
-
-  return Number(total.toFixed(2));
+    return total;
+  }, 0);
 };
 
-export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
+export const useConfiguratorStore = create<Store>((set, get) => ({
   step: 'dimensions',
   dimensions: null,
   material: null,
   objects: [],
   totalPrice: 0,
+  projectInfo: null,
+
+  setProjectInfo: (info) => set({ projectInfo: info }),
+
+  setDimensions: (dimensions) => set({ dimensions }),
+
+  setMaterial: (material) => set({ material }),
 
   setStep: (step) => set({ step }),
 
-  setDimensions: (dimensions) => {
-    set({ dimensions });
-    set({ step: 'material' });
-  },
-
-  setMaterial: (material) => {
-    set({ material });
-    set({ step: 'editor' });
-  },
-
-  addObject: (object) => {
-    const newObjects = [...get().objects, { ...object, id: object.id || uuidv4() }];
+  addObject: (obj) => {
+    const objects = [...get().objects, obj];
     set({
-      objects: newObjects,
-      totalPrice: calculatePrice(newObjects),
+      objects,
+      totalPrice: calculatePrice(objects),
     });
   },
 
   updateObject: (id, updates) => {
-    const newObjects = get().objects.map((obj) =>
+    const objects = get().objects.map((obj) =>
       obj.id === id ? { ...obj, ...updates } : obj
     );
     set({
-      objects: newObjects,
-      totalPrice: calculatePrice(newObjects),
+      objects,
+      totalPrice: calculatePrice(objects),
     });
   },
 
   removeObject: (id) => {
-    const newObjects = get().objects.filter((obj) => obj.id !== id);
+    const objects = get().objects.filter((obj) => obj.id !== id);
     set({
-      objects: newObjects,
-      totalPrice: calculatePrice(newObjects),
+      objects,
+      totalPrice: calculatePrice(objects),
     });
-  },
-
-  recalculatePrice: () => {
-    set({ totalPrice: calculatePrice(get().objects) });
   },
 
   reset: () =>
@@ -82,5 +83,6 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
       material: null,
       objects: [],
       totalPrice: 0,
+      projectInfo: null,
     }),
 }));
