@@ -19,6 +19,7 @@ interface Store extends ConfiguratorState {
   updateObject: (id: string, updates: Partial<CanvasObject>) => void;
   removeObject: (id: string) => void;
   reset: () => void;
+  recalculatePrice: () => void;
 }
 
 const PRICE_LETTER_SMALL = 4.5;
@@ -76,6 +77,11 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
       objects,
       totalPrice: calculatePrice(objects),
     });
+  },
+
+  recalculatePrice: () => {
+    const objects = get().objects;
+    set({ totalPrice: calculatePrice(objects) });
   },
 
   reset: () =>
