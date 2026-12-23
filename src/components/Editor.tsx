@@ -87,19 +87,6 @@ const ACCESSORI_CATEGORIES = [
   },
 ];
 
-const IMAGE_COLORS = ['#333333', '#c9a227', '#8B4513', '#C0C0C0', '#000000'];
-
-const getHueRotate = (color: string) => {
-  const map: Record<string, number> = {
-    '#333333': 0,
-    '#c9a227': 40,
-    '#8B4513': 20,
-    '#C0C0C0': 0,
-    '#000000': 0,
-  };
-  return map[color] || 0;
-};
-
 export default function Editor() {
   const {
     dimensions,
@@ -273,20 +260,6 @@ export default function Editor() {
     setShowBorchie(false);
   };
 
-  const flipSelected = () => {
-    if (!selectedId) return;
-    const obj = objects.find((o) => o.id === selectedId);
-    if (!obj) return;
-    updateObject(selectedId, { scaleX: obj.scaleX === -1 ? 1 : -1 });
-  };
-
-  const rotateSelected = () => {
-    if (!selectedId) return;
-    const obj = objects.find((o) => o.id === selectedId);
-    if (!obj) return;
-    updateObject(selectedId, { rotation: ((obj.rotation || 0) + 90) % 360 });
-  };
-
   if (!dimensions) return null;
 
   const widthPx = dimensions.width * scale;
@@ -388,7 +361,6 @@ export default function Editor() {
                       userSelect: 'none',
                       outline: isSelected ? '2px solid #2196f3' : 'none',
                       transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
-                      filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
                       touchAction: 'none',
                     }}
                     onPointerDown={(e) => handlePointerDown(e, obj.id)}
