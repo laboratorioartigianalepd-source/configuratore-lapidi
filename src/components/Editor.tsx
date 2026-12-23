@@ -155,7 +155,7 @@ export default function Editor() {
     }
   };
 
-  const handleMouseDown = (e: React.MouseEvent, id: string) => {
+  const handlePointerDown = (e: React.PointerEvent, id: string) => {
     e.stopPropagation();
     e.preventDefault();
     
@@ -166,14 +166,18 @@ export default function Editor() {
     const startY = e.clientY;
     const startObjX = obj.x;
     const startObjY = obj.y;
-    let hasMoved = false;
+    let isDragging = false;
 
-    const onMouseMove = (moveEvent: MouseEvent) => {
+    const onPointerMove = (moveEvent: PointerEvent) => {
       const dx = moveEvent.clientX - startX;
       const dy = moveEvent.clientY - startY;
       
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-        hasMoved = true;
+      if (!isDragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        isDragging = true;
+        setSelectedId(null);
+      }
+      
+      if (isDragging) {
         updateObject(id, { 
           x: startObjX + dx / scale, 
           y: startObjY + dy / scale 
@@ -181,16 +185,16 @@ export default function Editor() {
       }
     };
 
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      if (!hasMoved) {
-        setSelectedId(id);
+    const onPointerUp = () => {
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      if (!isDragging) {
+        setSelectedId(prev => prev === id ? null : id);
       }
     };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
   };
 
   const handleDoubleClick = (e: React.MouseEvent, id: string) => {
@@ -308,7 +312,7 @@ export default function Editor() {
   };
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5', touchAction: 'none' }}>
       <div style={{ padding: '10px 16px', background: 'white', borderBottom: '1px solid #eee', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <button style={btnStyle} onClick={() => setStep('dimensions')}>← Indietro</button>
         <button style={btnStyle} onClick={() => { setEditingText(null); setShowAddText(true); }}>+ Testo</button>
@@ -337,6 +341,7 @@ export default function Editor() {
             background: material?.color || '#f0ece7',
             border: '1px solid #ddd',
             boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+            touchAction: 'none',
           }}
           onClick={() => setSelectedId(null)}
         >
@@ -359,8 +364,9 @@ export default function Editor() {
                     color: obj.color || '#333',
                     textAlign: obj.align || 'left',
                     lineHeight: 1.15,
+                    touchAction: 'none',
                   }}
-                  onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                  onPointerDown={(e) => handlePointerDown(e, obj.id)}
                   onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
                 >
                   <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale }}>{obj.nome || obj.text}</div>
@@ -383,8 +389,9 @@ export default function Editor() {
                       outline: isSelected ? '2px solid #2196f3' : 'none',
                       transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
                       filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
+                      touchAction: 'none',
                     }}
-                    onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                    onPointerDown={(e) => handlePointerDown(e, obj.id)}
                   />
                   {isSelected && (
                     <div 
@@ -401,19 +408,19 @@ export default function Editor() {
                         boxShadow: '0 3px 12px rgba(0,0,0,0.2)',
                         zIndex: 100,
                       }}
-                      onMouseDown={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button 
                         style={{ 
-                          padding: '6px 10px', 
+                          padding: '8px 12px', 
                           border: '1px solid #ddd', 
                           borderRadius: 6, 
                           background: '#f8f8f8', 
                           cursor: 'pointer',
-                          fontSize: 16,
+                          fontSize: 18,
                         }} 
-                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); duplicateSelected(); }}
                         title="Duplica"
                       >
@@ -421,14 +428,14 @@ export default function Editor() {
                       </button>
                       <button 
                         style={{ 
-                          padding: '6px 10px', 
+                          padding: '8px 12px', 
                           border: '1px solid #ddd', 
                           borderRadius: 6, 
                           background: '#fff5f5', 
                           cursor: 'pointer',
-                          fontSize: 16,
+                          fontSize: 18,
                         }} 
-                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); deleteSelected(); }}
                         title="Elimina"
                       >
