@@ -18,6 +18,7 @@ export interface CanvasObject {
   fontSizeCm?: number;
   fontFamily?: string;
   color?: string;
+  align?: 'left' | 'center' | 'right';
   imageUrl?: string;
   fixedHeightPx?: number;
   lockedSize?: boolean;
