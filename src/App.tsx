@@ -3,6 +3,8 @@ import { onAuthStateChanged } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import { auth } from './firebase';
 import Login from './components/Login';
+import DimensionStep from './components/DimensionStep';
+import MaterialStep from './components/MaterialStep';
 import Editor from './components/Editor';
 import { useConfiguratorStore } from './store/useConfiguratorStore';
 
@@ -27,9 +29,17 @@ export default function App() {
     return <Login />;
   }
 
+  if (step === 'dimensions') {
+    return <DimensionStep />;
+  }
+
+  if (step === 'material') {
+    return <MaterialStep />;
+  }
+
   if (step === 'editor') {
     return <Editor />;
   }
 
-  return <div style={{ padding: 40, textAlign: 'center' }}>Seleziona le dimensioni per iniziare</div>;
+  return <DimensionStep />;
 }
