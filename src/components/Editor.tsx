@@ -165,11 +165,22 @@ export default function Editor() {
     const startY = e.clientY;
     const startObjX = obj.x;
     const startObjY = obj.y;
+    let isDragging = false;
 
     const onMouseMove = (moveEvent: MouseEvent) => {
-      const dx = (moveEvent.clientX - startX) / scale;
-      const dy = (moveEvent.clientY - startY) / scale;
-      updateObject(id, { x: startObjX + dx, y: startObjY + dy });
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      
+      if (!isDragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        isDragging = true;
+      }
+      
+      if (isDragging) {
+        updateObject(id, { 
+          x: startObjX + dx / scale, 
+          y: startObjY + dy / scale 
+        });
+      }
     };
 
     const onMouseUp = () => {
@@ -294,8 +305,6 @@ export default function Editor() {
     cursor: 'pointer',
     fontSize: 16,
   };
-
-  const selectedObject = objects.find((o) => o.id === selectedId);
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
@@ -435,29 +444,6 @@ export default function Editor() {
           })}
         </div>
       </div>
-
-      {selectedId && selectedObject?.type === 'image' && (
-        <div style={{ textAlign: 'center', padding: 8, background: 'white', borderTop: '1px solid #eee', display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button style={btnStyle} onClick={flipSelected}>Specchia</button>
-          <button style={btnStyle} onClick={rotateSelected}>Ruota</button>
-          
-          <span style={{ marginLeft: 16, fontSize: 13 }}>Colore:</span>
-          {IMAGE_COLORS.map((c) => (
-            <div
-              key={c}
-              onClick={() => updateObject(selectedId, { color: c })}
-              style={{
-                width: 24,
-                height: 24,
-                background: c,
-                borderRadius: 4,
-                cursor: 'pointer',
-                border: '1px solid #ccc',
-              }}
-            />
-          ))}
-        </div>
-      )}
 
       {showAddText && (
         <AddTextPanel 
