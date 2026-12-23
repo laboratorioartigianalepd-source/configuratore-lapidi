@@ -99,8 +99,8 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
     onClose();
   };
 
-  const addSpecialChar = (char: string) => {
-    setText((prev) => prev + char);
+const addSpecialChar = (char: string) => {
+  setText((prev: string) => prev + char);
   };
 
   const fontFaces = FONTS.map(
