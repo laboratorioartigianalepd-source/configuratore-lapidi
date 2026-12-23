@@ -157,7 +157,8 @@ export default function Editor() {
 
   const handleMouseDown = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setSelectedId(id);
+    e.preventDefault();
+    
     const obj = objects.find((o) => o.id === id);
     if (!obj) return;
 
@@ -165,17 +166,14 @@ export default function Editor() {
     const startY = e.clientY;
     const startObjX = obj.x;
     const startObjY = obj.y;
-    let isDragging = false;
+    let hasMoved = false;
 
     const onMouseMove = (moveEvent: MouseEvent) => {
       const dx = moveEvent.clientX - startX;
       const dy = moveEvent.clientY - startY;
       
-      if (!isDragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
-        isDragging = true;
-      }
-      
-      if (isDragging) {
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        hasMoved = true;
         updateObject(id, { 
           x: startObjX + dx / scale, 
           y: startObjY + dy / scale 
@@ -186,6 +184,9 @@ export default function Editor() {
     const onMouseUp = () => {
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
+      if (!hasMoved) {
+        setSelectedId(id);
+      }
     };
 
     document.addEventListener('mousemove', onMouseMove);
@@ -341,14 +342,6 @@ export default function Editor() {
         >
           {objects.map((obj) => {
             const isSelected = selectedId === obj.id;
-            const style: React.CSSProperties = {
-              position: 'absolute',
-              left: obj.x * scale,
-              top: obj.y * scale,
-              cursor: 'move',
-              userSelect: 'none',
-              outline: isSelected ? '2px solid #2196f3' : 'none',
-            };
 
             if (obj.type === 'text') {
               const dateScale = obj.dateSizeCm && obj.fontSizeCm ? obj.dateSizeCm / obj.fontSizeCm : 0.6;
@@ -356,7 +349,12 @@ export default function Editor() {
                 <div
                   key={obj.id}
                   style={{
-                    ...style,
+                    position: 'absolute',
+                    left: obj.x * scale,
+                    top: obj.y * scale,
+                    cursor: 'move',
+                    userSelect: 'none',
+                    outline: isSelected ? '2px solid #2196f3' : 'none',
                     fontFamily: obj.fontFamily || 'serif',
                     color: obj.color || '#333',
                     textAlign: obj.align || 'left',
@@ -392,28 +390,30 @@ export default function Editor() {
                     <div 
                       style={{ 
                         position: 'absolute', 
-                        top: -36, 
+                        top: -42, 
                         left: '50%', 
                         transform: 'translateX(-50%)',
                         display: 'flex', 
-                        gap: 4,
+                        gap: 6,
                         background: 'white',
-                        padding: 4,
-                        borderRadius: 6,
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
-                        zIndex: 10,
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        boxShadow: '0 3px 12px rgba(0,0,0,0.2)',
+                        zIndex: 100,
                       }}
                       onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <button 
                         style={{ 
-                          padding: '4px 8px', 
+                          padding: '6px 10px', 
                           border: '1px solid #ddd', 
-                          borderRadius: 4, 
-                          background: 'white', 
+                          borderRadius: 6, 
+                          background: '#f8f8f8', 
                           cursor: 'pointer',
-                          fontSize: 14,
+                          fontSize: 16,
                         }} 
+                        onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); duplicateSelected(); }}
                         title="Duplica"
                       >
@@ -421,14 +421,14 @@ export default function Editor() {
                       </button>
                       <button 
                         style={{ 
-                          padding: '4px 8px', 
+                          padding: '6px 10px', 
                           border: '1px solid #ddd', 
-                          borderRadius: 4, 
-                          background: 'white', 
+                          borderRadius: 6, 
+                          background: '#fff5f5', 
                           cursor: 'pointer',
-                          fontSize: 14,
-                          color: '#c00',
+                          fontSize: 16,
                         }} 
+                        onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); deleteSelected(); }}
                         title="Elimina"
                       >
