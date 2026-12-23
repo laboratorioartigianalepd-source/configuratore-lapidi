@@ -26,18 +26,18 @@ const INCISIONI_CATEGORIES = [
     ],
   },
   {
-    id: 'sculture',
-    name: 'Sculture',
+    id: 'croci',
+    name: 'Croci',
     subtypes: [
-      { id: 'mad-01', name: 'Madonna profilo', imageUrl: '/accessori/MAD.01.png' },
-      { id: 'mad-02', name: 'Madonna', imageUrl: '/accessori/MAD.02.png' },
+      { id: 'cro-01', name: 'Croce', imageUrl: '/accessori/cro.01.png' },
     ],
   },
   {
     id: 'sacre',
     name: 'Immagini sacre',
     subtypes: [
-      { id: 'cro-01', name: 'Croce', imageUrl: '/accessori/cro.01.png' },
+      { id: 'mad-01', name: 'Madonna profilo', imageUrl: '/accessori/MAD.01.png' },
+      { id: 'mad-02', name: 'Madonna', imageUrl: '/accessori/MAD.02.png' },
     ],
   },
 ];
@@ -74,6 +74,7 @@ export default function Editor() {
   } = useConfiguratorStore();
 
   const [showAddText, setShowAddText] = useState(false);
+  const [editingText, setEditingText] = useState<any>(null);
   const [showAccessories, setShowAccessories] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showIncisioni, setShowIncisioni] = useState(false);
@@ -136,6 +137,15 @@ export default function Editor() {
 
     document.addEventListener('mousemove', onMouseMove);
     document.addEventListener('mouseup', onMouseUp);
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const obj = objects.find((o) => o.id === id);
+    if (obj?.type === 'text') {
+      setEditingText(obj);
+      setShowAddText(true);
+    }
   };
 
   const addIncisione = (size?: { w: number; h: number }) => {
@@ -208,11 +218,13 @@ export default function Editor() {
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
   };
 
+  const selectedObject = objects.find((o) => o.id === selectedId);
+
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
       <div style={{ padding: '10px 16px', background: 'white', borderBottom: '1px solid #eee', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <button style={btnStyle} onClick={() => setStep('dimensions')}>← Indietro</button>
-        <button style={btnStyle} onClick={() => setShowAddText(true)}>+ Testo</button>
+        <button style={btnStyle} onClick={() => { setEditingText(null); setShowAddText(true); }}>+ Testo</button>
         <button style={btnStyle} onClick={() => setShowAccessories(true)}>Accessori</button>
         <button style={btnStyle} onClick={() => setShowTemplates(true)}>Proposte</button>
         <button style={btnStyle} onClick={() => setShowIncisioni(true)}>Incisioni</button>
@@ -261,10 +273,12 @@ export default function Editor() {
                     fontSize: (obj.fontSizeCm || 2.5) * scale,
                     fontFamily: obj.fontFamily || 'serif',
                     color: obj.color || '#333',
+                    textAlign: obj.align || 'left',
                     whiteSpace: 'pre-line',
                     lineHeight: 1.15,
                   }}
                   onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                  onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
                 >
                   {obj.text}
                 </div>
@@ -294,7 +308,7 @@ export default function Editor() {
         </div>
       </div>
 
-      {selectedId && (
+      {selectedId && selectedObject?.type === 'image' && (
         <div style={{ textAlign: 'center', padding: 8, background: 'white', borderTop: '1px solid #eee', display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button style={btnStyle} onClick={flipSelected}>Specchia</button>
           <button style={btnStyle} onClick={rotateSelected}>Ruota</button>
@@ -318,7 +332,15 @@ export default function Editor() {
         </div>
       )}
 
-      {showAddText && <AddTextPanel onClose={() => setShowAddText(false)} />}
+      {showAddText && (
+        <AddTextPanel 
+          onClose={() => {
+            setShowAddText(false);
+            setEditingText(null);
+          }} 
+          editObject={editingText}
+        />
+      )}
 
       {showIncisioni && (
         <div style={modalOverlay}>
