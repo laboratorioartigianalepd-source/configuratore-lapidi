@@ -48,8 +48,8 @@ const ACCESSORI_CATEGORIES = [
     name: 'Vaso',
     image: '/accessori/cat-vaso.jpg',
     subtypes: [
-      { id: 'vaso-ossario', name: 'Ossario' },
-      { id: 'vaso-loculo', name: 'Loculo' },
+      { id: 'vaso-ossario', name: 'Ossario', image: '/accessori/sub-vaso-ossario.png', heightCm: 16 },
+      { id: 'vaso-loculo', name: 'Loculo', image: '/accessori/sub-vaso-loculo.png', heightCm: 20 },
     ],
   },
   {
@@ -57,8 +57,8 @@ const ACCESSORI_CATEGORIES = [
     name: 'Lumino',
     image: '/accessori/cat-lumino.jpg',
     subtypes: [
-      { id: 'lumino-ossario', name: 'Ossario' },
-      { id: 'lumino-loculo', name: 'Loculo' },
+      { id: 'lumino-ossario', name: 'Ossario', image: '/accessori/sub-lumino-ossario.png', heightCm: 16 },
+      { id: 'lumino-loculo', name: 'Loculo', image: '/accessori/sub-lumino-loculo.png', heightCm: 20 },
     ],
   },
   {
@@ -132,8 +132,7 @@ export default function Editor() {
   const availableHeight = window.innerHeight - 140;
   const scale = Math.min(
     availableWidth / (dimensions?.width || 80),
-    availableHeight / (dimensions?.height || 70),
-    8
+    availableHeight / (dimensions?.height || 70)
   );
 
   const saveToFirebase = async () => {
@@ -202,6 +201,12 @@ export default function Editor() {
       x: obj.x + 2,
       y: obj.y + 2,
     });
+  };
+
+  const deleteSelected = () => {
+    if (!selectedId) return;
+    removeObject(selectedId);
+    setSelectedId(null);
   };
 
   const addIncisione = (size?: { w: number; h: number }) => {
@@ -301,9 +306,6 @@ export default function Editor() {
         <button style={btnStyle} onClick={() => setShowTemplates(true)}>Proposte</button>
         <button style={btnStyle} onClick={() => setShowIncisioni(true)}>Incisioni</button>
         <button style={btnStyle} onClick={() => setShowBorchie(true)}>Borchie</button>
-        {selectedId && (
-          <button style={btnStyle} onClick={duplicateSelected}>Duplica</button>
-        )}
         <button style={{ ...btnStyle, background: '#2e7d32', color: 'white', border: 'none' }} onClick={saveToFirebase}>Salva</button>
         <div style={{ marginLeft: 'auto', fontWeight: 600 }}>€ {totalPrice.toFixed(2)}</div>
       </div>
@@ -362,19 +364,70 @@ export default function Editor() {
 
             if (obj.type === 'image' && obj.imageUrl) {
               return (
-                <img
-                  key={obj.id}
-                  src={obj.imageUrl}
-                  alt=""
-                  style={{
-                    ...style,
-                    height: obj.fixedHeightPx || 100,
-                    width: 'auto',
-                    transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
-                    filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
-                  }}
-                  onMouseDown={(e) => handleMouseDown(e, obj.id)}
-                />
+                <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale }}>
+                  <img
+                    src={obj.imageUrl}
+                    alt=""
+                    style={{
+                      height: obj.fixedHeightPx || 100,
+                      width: 'auto',
+                      cursor: 'move',
+                      userSelect: 'none',
+                      outline: isSelected ? '2px solid #2196f3' : 'none',
+                      transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
+                      filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
+                    }}
+                    onMouseDown={(e) => handleMouseDown(e, obj.id)}
+                  />
+                  {isSelected && (
+                    <div 
+                      style={{ 
+                        position: 'absolute', 
+                        top: -36, 
+                        left: '50%', 
+                        transform: 'translateX(-50%)',
+                        display: 'flex', 
+                        gap: 4,
+                        background: 'white',
+                        padding: 4,
+                        borderRadius: 6,
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
+                        zIndex: 10,
+                      }}
+                      onMouseDown={(e) => e.stopPropagation()}
+                    >
+                      <button 
+                        style={{ 
+                          padding: '4px 8px', 
+                          border: '1px solid #ddd', 
+                          borderRadius: 4, 
+                          background: 'white', 
+                          cursor: 'pointer',
+                          fontSize: 14,
+                        }} 
+                        onClick={(e) => { e.stopPropagation(); duplicateSelected(); }}
+                        title="Duplica"
+                      >
+                        ⧉
+                      </button>
+                      <button 
+                        style={{ 
+                          padding: '4px 8px', 
+                          border: '1px solid #ddd', 
+                          borderRadius: 4, 
+                          background: 'white', 
+                          cursor: 'pointer',
+                          fontSize: 14,
+                          color: '#c00',
+                        }} 
+                        onClick={(e) => { e.stopPropagation(); deleteSelected(); }}
+                        title="Elimina"
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             }
 
@@ -387,7 +440,6 @@ export default function Editor() {
         <div style={{ textAlign: 'center', padding: 8, background: 'white', borderTop: '1px solid #eee', display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button style={btnStyle} onClick={flipSelected}>Specchia</button>
           <button style={btnStyle} onClick={rotateSelected}>Ruota</button>
-          <button style={btnStyle} onClick={() => removeObject(selectedId)}>Elimina</button>
           
           <span style={{ marginLeft: 16, fontSize: 13 }}>Colore:</span>
           {IMAGE_COLORS.map((c) => (
@@ -480,26 +532,65 @@ export default function Editor() {
                     style={{
                       border: '1px solid #eee',
                       borderRadius: 12,
-                      padding: 24,
                       textAlign: 'center',
                       cursor: 'pointer',
-                      background: '#fafafa',
+                      backgroundImage: sub.image ? `url(${sub.image})` : undefined,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      minHeight: 140,
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      justifyContent: 'center',
+                      padding: 12,
                     }}
                     onClick={() => {
                       setSelectedAccessoriSub(sub);
                       setAccessoriStep('items');
                     }}
                   >
-                    <div style={{ fontWeight: 600, fontSize: 16 }}>{sub.name}</div>
+                    <div style={{ 
+                      background: 'rgba(255,255,255,0.9)', 
+                      padding: '6px 12px', 
+                      borderRadius: 6,
+                      fontWeight: 600,
+                      fontSize: 14,
+                    }}>
+                      {sub.name}
+                    </div>
                   </div>
                 ))}
               </div>
             )}
 
-            {accessoriStep === 'items' && (
-              <div style={{ textAlign: 'center', padding: 40, color: '#888' }}>
-                <p>Articoli in arrivo...</p>
-                <p style={{ fontSize: 13 }}>Aggiungi le immagini in public/accessori/</p>
+            {accessoriStep === 'items' && selectedAccessoriSub && (
+              <div style={{ textAlign: 'center' }}>
+                <img 
+                  src={selectedAccessoriSub.image} 
+                  alt={selectedAccessoriSub.name}
+                  style={{ height: 150, objectFit: 'contain', marginBottom: 16 }}
+                />
+                <p style={{ fontWeight: 600 }}>{selectedAccessoriSub.name}</p>
+                <p style={{ fontSize: 13, color: '#888' }}>Altezza: {selectedAccessoriSub.heightCm} cm</p>
+                <button 
+                  style={{ ...btnStyle, background: '#333', color: 'white', border: 'none', marginTop: 12 }}
+                  onClick={() => {
+                    addObject({
+                      id: crypto.randomUUID(),
+                      type: 'image',
+                      imageUrl: selectedAccessoriSub.image,
+                      x: 5,
+                      y: 5,
+                      fixedHeightPx: selectedAccessoriSub.heightCm * scale,
+                      lockedSize: true,
+                      accessoryName: selectedAccessoriSub.name,
+                      scaleX: 1,
+                      rotation: 0,
+                    });
+                    closeAccessories();
+                  }}
+                >
+                  Aggiungi alla lastra
+                </button>
               </div>
             )}
           </div>
