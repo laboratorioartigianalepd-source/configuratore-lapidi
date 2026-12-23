@@ -15,10 +15,14 @@ export interface CanvasObject {
   x: number;
   y: number;
   text?: string;
+  nome?: string;
+  date?: string;
   fontSizeCm?: number;
+  dateSizeCm?: number;
   fontFamily?: string;
   color?: string;
   align?: 'left' | 'center' | 'right';
+  isDate?: boolean;
   imageUrl?: string;
   fixedHeightPx?: number;
   lockedSize?: boolean;

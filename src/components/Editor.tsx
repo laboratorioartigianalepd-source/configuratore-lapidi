@@ -42,9 +42,49 @@ const INCISIONI_CATEGORIES = [
   },
 ];
 
-const ACCESSORIES = [
-  { id: 'vaso-loculo', name: 'Vaso Loculo', heightCm: 20, imageUrl: '/accessori/vaso-loculo.png' },
-  { id: 'flor33', name: 'Rose', heightCm: 25, imageUrl: '/accessori/flor33.png' },
+const ACCESSORI_CATEGORIES = [
+  {
+    id: 'vaso',
+    name: 'Vaso',
+    image: '/accessori/cat-vaso.jpg',
+    subtypes: [
+      { id: 'vaso-ossario', name: 'Ossario' },
+      { id: 'vaso-loculo', name: 'Loculo' },
+    ],
+  },
+  {
+    id: 'lumino',
+    name: 'Lumino',
+    image: '/accessori/cat-lumino.jpg',
+    subtypes: [
+      { id: 'lumino-ossario', name: 'Ossario' },
+      { id: 'lumino-loculo', name: 'Loculo' },
+    ],
+  },
+  {
+    id: 'libri',
+    name: 'Libri / Pergamene',
+    image: '/accessori/cat-libri.jpg',
+    subtypes: [],
+  },
+  {
+    id: 'illuminazione',
+    name: 'Illuminazione',
+    image: '/accessori/cat-illuminazione.jpg',
+    subtypes: [],
+  },
+  {
+    id: 'cornici',
+    name: 'Cornici / Crocifissi',
+    image: '/accessori/cat-cornici.jpg',
+    subtypes: [],
+  },
+  {
+    id: 'targa',
+    name: 'Targa applicata',
+    image: '/accessori/cat-targa.jpg',
+    subtypes: [],
+  },
 ];
 
 const IMAGE_COLORS = ['#333333', '#c9a227', '#8B4513', '#C0C0C0', '#000000'];
@@ -76,6 +116,9 @@ export default function Editor() {
   const [showAddText, setShowAddText] = useState(false);
   const [editingText, setEditingText] = useState<any>(null);
   const [showAccessories, setShowAccessories] = useState(false);
+  const [accessoriStep, setAccessoriStep] = useState<'category' | 'subtype' | 'items'>('category');
+  const [selectedAccessoriCat, setSelectedAccessoriCat] = useState<any>(null);
+  const [selectedAccessoriSub, setSelectedAccessoriSub] = useState<any>(null);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showIncisioni, setShowIncisioni] = useState(false);
   const [showBorchie, setShowBorchie] = useState(false);
@@ -148,6 +191,19 @@ export default function Editor() {
     }
   };
 
+  const duplicateSelected = () => {
+    if (!selectedId) return;
+    const obj = objects.find((o) => o.id === selectedId);
+    if (!obj) return;
+    
+    addObject({
+      ...obj,
+      id: crypto.randomUUID(),
+      x: obj.x + 2,
+      y: obj.y + 2,
+    });
+  };
+
   const addIncisione = (size?: { w: number; h: number }) => {
     if (!selectedSubtype) return;
     
@@ -173,6 +229,13 @@ export default function Editor() {
     setIncisioniStep('category');
     setSelectedCategory(null);
     setSelectedSubtype(null);
+  };
+
+  const closeAccessories = () => {
+    setShowAccessories(false);
+    setAccessoriStep('category');
+    setSelectedAccessoriCat(null);
+    setSelectedAccessoriSub(null);
   };
 
   const addBorchia = () => {
@@ -218,6 +281,15 @@ export default function Editor() {
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
   };
 
+  const btnSmall: React.CSSProperties = {
+    padding: '6px 14px',
+    border: '1px solid #ddd',
+    borderRadius: 6,
+    background: 'white',
+    cursor: 'pointer',
+    fontSize: 16,
+  };
+
   const selectedObject = objects.find((o) => o.id === selectedId);
 
   return (
@@ -229,6 +301,9 @@ export default function Editor() {
         <button style={btnStyle} onClick={() => setShowTemplates(true)}>Proposte</button>
         <button style={btnStyle} onClick={() => setShowIncisioni(true)}>Incisioni</button>
         <button style={btnStyle} onClick={() => setShowBorchie(true)}>Borchie</button>
+        {selectedId && (
+          <button style={btnStyle} onClick={duplicateSelected}>Duplica</button>
+        )}
         <button style={{ ...btnStyle, background: '#2e7d32', color: 'white', border: 'none' }} onClick={saveToFirebase}>Salva</button>
         <div style={{ marginLeft: 'auto', fontWeight: 600 }}>€ {totalPrice.toFixed(2)}</div>
       </div>
@@ -265,22 +340,22 @@ export default function Editor() {
             };
 
             if (obj.type === 'text') {
+              const dateScale = obj.dateSizeCm && obj.fontSizeCm ? obj.dateSizeCm / obj.fontSizeCm : 0.6;
               return (
                 <div
                   key={obj.id}
                   style={{
                     ...style,
-                    fontSize: (obj.fontSizeCm || 2.5) * scale,
                     fontFamily: obj.fontFamily || 'serif',
                     color: obj.color || '#333',
                     textAlign: obj.align || 'left',
-                    whiteSpace: 'pre-line',
                     lineHeight: 1.15,
                   }}
                   onMouseDown={(e) => handleMouseDown(e, obj.id)}
                   onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
                 >
-                  {obj.text}
+                  <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale }}>{obj.nome || obj.text}</div>
+                  {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale }}>{obj.date}</div>}
                 </div>
               );
             }
@@ -340,6 +415,95 @@ export default function Editor() {
           }} 
           editObject={editingText}
         />
+      )}
+
+      {showAccessories && (
+        <div style={modalOverlay}>
+          <div style={{ ...modalContent, maxWidth: 700 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              {accessoriStep !== 'category' && (
+                <button style={btnSmall} onClick={() => setAccessoriStep('category')}>←</button>
+              )}
+              <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>
+                {accessoriStep === 'category' ? 'Accessori' : selectedAccessoriCat?.name}
+              </h3>
+              <button style={btnSmall} onClick={closeAccessories}>✕</button>
+            </div>
+
+            {accessoriStep === 'category' && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+                {ACCESSORI_CATEGORIES.map((cat) => (
+                  <div
+                    key={cat.id}
+                    style={{
+                      border: '1px solid #eee',
+                      borderRadius: 12,
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      backgroundImage: `url(${cat.image})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      minHeight: 140,
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      justifyContent: 'center',
+                      padding: 12,
+                    }}
+                    onClick={() => {
+                      setSelectedAccessoriCat(cat);
+                      if (cat.subtypes.length > 0) {
+                        setAccessoriStep('subtype');
+                      } else {
+                        setAccessoriStep('items');
+                      }
+                    }}
+                  >
+                    <div style={{ 
+                      background: 'rgba(255,255,255,0.9)', 
+                      padding: '6px 12px', 
+                      borderRadius: 6,
+                      fontWeight: 600,
+                      fontSize: 14,
+                    }}>
+                      {cat.name}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {accessoriStep === 'subtype' && selectedAccessoriCat && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+                {selectedAccessoriCat.subtypes.map((sub: any) => (
+                  <div
+                    key={sub.id}
+                    style={{
+                      border: '1px solid #eee',
+                      borderRadius: 12,
+                      padding: 24,
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      background: '#fafafa',
+                    }}
+                    onClick={() => {
+                      setSelectedAccessoriSub(sub);
+                      setAccessoriStep('items');
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, fontSize: 16 }}>{sub.name}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {accessoriStep === 'items' && (
+              <div style={{ textAlign: 'center', padding: 40, color: '#888' }}>
+                <p>Articoli in arrivo...</p>
+                <p style={{ fontSize: 13 }}>Aggiungi le immagini in public/accessori/</p>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {showIncisioni && (
@@ -414,42 +578,6 @@ export default function Editor() {
             <h3>Borchie</h3>
             <button style={btnStyle} onClick={addBorchia}>Aggiungi borchia</button>
             <button style={{ ...btnStyle, marginTop: 16 }} onClick={() => setShowBorchie(false)}>Chiudi</button>
-          </div>
-        </div>
-      )}
-
-      {showAccessories && (
-        <div style={modalOverlay}>
-          <div style={modalContent}>
-            <h3>Accessori</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-              {ACCESSORIES.map((acc) => (
-                <div
-                  key={acc.id}
-                  onClick={() => {
-                    addObject({
-                      id: crypto.randomUUID(),
-                      type: 'image',
-                      imageUrl: acc.imageUrl,
-                      x: 5,
-                      y: 5,
-                      fixedHeightPx: acc.heightCm * scale,
-                      lockedSize: true,
-                      accessoryName: acc.name,
-                      scaleX: 1,
-                      rotation: 0,
-                    });
-                    setShowAccessories(false);
-                  }}
-                  style={{ cursor: 'pointer', textAlign: 'center', border: '1px solid #eee', borderRadius: 8, padding: 8 }}
-                >
-                  <img src={acc.imageUrl} alt={acc.name} style={{ height: 70 }} />
-                  <div style={{ fontSize: 13 }}>{acc.name}</div>
-                  <small style={{ color: '#888' }}>{acc.heightCm} cm</small>
-                </div>
-              ))}
-            </div>
-            <button style={{ ...btnStyle, marginTop: 16 }} onClick={() => setShowAccessories(false)}>Chiudi</button>
           </div>
         </div>
       )}

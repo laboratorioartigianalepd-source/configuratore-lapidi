@@ -2,11 +2,7 @@ import { useState } from 'react';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebase';
 
-interface Props {
-  onLogin: () => void;
-}
-
-export default function Login({ onLogin }: Props) {
+export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegister, setIsRegister] = useState(false);
@@ -15,23 +11,25 @@ export default function Login({ onLogin }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-
     try {
       if (isRegister) {
         await createUserWithEmailAndPassword(auth, email, password);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      onLogin();
     } catch (err: any) {
-      setError(err.message || 'Errore');
+      setError(err.message);
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.box}>
-        <h2>{isRegister ? 'Registrati' : 'Accedi'}</h2>
+    <div style={{ minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#f5f5f5' }}>
+      <div style={{ background: 'white', padding: 32, borderRadius: 12, width: 360, boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
+        <h2 style={{ marginTop: 0, textAlign: 'center' }}>{isRegister ? 'Registrati' : 'Accedi'}</h2>
+        
+        <p style={{ fontSize: 13, color: '#c00', textAlign: 'center', marginBottom: 16 }}>
+          Per favore, disattiva il traduttore del browser
+        </p>
 
         <form onSubmit={handleSubmit}>
           <input
@@ -39,78 +37,28 @@ export default function Login({ onLogin }: Props) {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={styles.input}
+            style={{ width: '100%', padding: 12, marginBottom: 12, border: '1px solid #ddd', borderRadius: 6, boxSizing: 'border-box' }}
             required
           />
           <input
             type="password"
-            placeholder="Password (min 6 caratteri)"
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={styles.input}
+            style={{ width: '100%', padding: 12, marginBottom: 16, border: '1px solid #ddd', borderRadius: 6, boxSizing: 'border-box' }}
             required
           />
           {error && <p style={{ color: 'red', fontSize: 13 }}>{error}</p>}
-          <button type="submit" style={styles.button}>
-            {isRegister ? 'Crea account' : 'Accedi'}
+          <button type="submit" style={{ width: '100%', padding: 12, background: '#333', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer' }}>
+            {isRegister ? 'Registrati' : 'Accedi'}
           </button>
         </form>
-
-        <button
-          type="button"
-          onClick={() => setIsRegister(!isRegister)}
-          style={styles.switchBtn}
-        >
-          {isRegister ? 'Hai già un account? Accedi' : 'Non hai un account? Registrati'}
-        </button>
+        <p style={{ textAlign: 'center', marginTop: 16 }}>
+          <button onClick={() => setIsRegister(!isRegister)} style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', textDecoration: 'underline' }}>
+            {isRegister ? 'Hai già un account? Accedi' : 'Non hai un account? Registrati'}
+          </button>
+        </p>
       </div>
     </div>
   );
 }
-
-const styles: { [key: string]: React.CSSProperties } = {
-  container: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: '100vh',
-    backgroundColor: '#f7f7f7',
-  },
-  box: {
-    background: 'white',
-    padding: 40,
-    borderRadius: 12,
-    boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-    width: 340,
-    textAlign: 'center',
-  },
-  input: {
-    width: '100%',
-    padding: '12px',
-    marginBottom: 12,
-    border: '1px solid #ddd',
-    borderRadius: 6,
-    fontSize: 15,
-    boxSizing: 'border-box',
-  },
-  button: {
-    width: '100%',
-    padding: '12px',
-    background: '#333',
-    color: 'white',
-    border: 'none',
-    borderRadius: 6,
-    fontSize: 16,
-    cursor: 'pointer',
-    marginTop: 8,
-  },
-  switchBtn: {
-    marginTop: 16,
-    background: 'none',
-    border: 'none',
-    color: '#333',
-    cursor: 'pointer',
-    fontSize: 14,
-    textDecoration: 'underline',
-  },
-};

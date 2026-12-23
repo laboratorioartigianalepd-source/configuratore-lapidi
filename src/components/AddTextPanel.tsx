@@ -22,6 +22,27 @@ const FONTS = [
   { code: 'AF-CAR18', family: 'AF-CAR18', file: 'AF-CAR18', ext: 'ttf' },
 ];
 
+const FONT_RATIOS: Record<string, { nomi: number; date: number; dedica: number }> = {
+  'AF-CAR1': { nomi: 40, date: 25, dedica: 30 },
+  'AF-CAR2': { nomi: 40, date: 25, dedica: 20 },
+  'AF-CAR3': { nomi: 40, date: 25, dedica: 30 },
+  'AF-CAR4': { nomi: 40, date: 25, dedica: 30 },
+  'AF-CAR5': { nomi: 40, date: 25, dedica: 30 },
+  'AF-CAR6': { nomi: 40, date: 25, dedica: 20 },
+  'AF-CAR7': { nomi: 65, date: 38, dedica: 48 },
+  'AF-CAR8': { nomi: 58, date: 33, dedica: 45 },
+  'AF-CAR9': { nomi: 65, date: 38, dedica: 48 },
+  'AF-CAR10': { nomi: 53, date: 35, dedica: 40 },
+  'AF-CAR11': { nomi: 65, date: 48, dedica: 48 },
+  'AF-CAR12': { nomi: 65, date: 48, dedica: 48 },
+  'AF-CAR13': { nomi: 52, date: 31, dedica: 38 },
+  'AF-CAR14': { nomi: 55, date: 32, dedica: 40 },
+  'AF-CAR15': { nomi: 60, date: 40, dedica: 45 },
+  'AF-CAR16': { nomi: 40, date: 27, dedica: 30 },
+  'AF-CAR17': { nomi: 65, date: 48, dedica: 48 },
+  'AF-CAR18': { nomi: 40, date: 25, dedica: 30 },
+};
+
 const COLORS = [
   { name: 'Oro', value: '#C9A227' },
   { name: 'Argento', value: '#C0C0C0' },
@@ -58,7 +79,8 @@ interface Props {
 export default function AddTextPanel({ onClose, editObject }: Props) {
   const addObject = useConfiguratorStore((s) => s.addObject);
   const updateObject = useConfiguratorStore((s) => s.updateObject);
-  const [text, setText] = useState(editObject?.text || '');
+  const [nome, setNome] = useState(editObject?.nome || '');
+  const [date, setDate] = useState(editObject?.date || '');
   const [selectedFont, setSelectedFont] = useState(
     FONTS.find((f) => f.family === editObject?.fontFamily) || FONTS[0]
   );
@@ -69,38 +91,45 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
 
   const selectedColorName = COLORS.find((c) => c.value === color)?.name || '';
 
-  const previewText = text.split('\n').slice(0, 2).join('\n') || 'Anteprima';
+  const ratio = FONT_RATIOS[selectedFont.family] || { nomi: 40, date: 25, dedica: 30 };
+  const dateScale = ratio.date / ratio.nomi;
+  const dateSizeCm = fontSizeCm * dateScale;
 
   const handleAdd = () => {
-    if (!text.trim()) return;
+    if (!nome.trim() && !date.trim()) return;
+
+    const data = {
+      nome: nome.trim(),
+      date: date.trim(),
+      text: nome.trim() + (date.trim() ? '\n' + date.trim() : ''),
+      fontSizeCm,
+      dateSizeCm,
+      fontFamily: selectedFont.family,
+      color,
+      align,
+    };
 
     if (editObject) {
-      updateObject(editObject.id, {
-        text: text.trim(),
-        fontSizeCm,
-        fontFamily: selectedFont.family,
-        color,
-        align,
-      });
+      updateObject(editObject.id, data);
     } else {
       addObject({
         id: crypto.randomUUID(),
         type: 'text',
-        text: text.trim(),
         x: 5,
         y: 5,
-        fontSizeCm,
-        fontFamily: selectedFont.family,
-        color,
-        align,
+        ...data,
       });
     }
 
     onClose();
   };
 
-const addSpecialChar = (char: string) => {
-  setText((prev: string) => prev + char);
+  const addSpecialChar = (char: string, target: 'nome' | 'date') => {
+    if (target === 'nome') {
+      setNome((prev: string) => prev + char);
+    } else {
+      setDate((prev: string) => prev + char);
+    }
   };
 
   const fontFaces = FONTS.map(
@@ -149,51 +178,86 @@ const addSpecialChar = (char: string) => {
             <div style={{ 
               background: '#f8f8f8', 
               borderRadius: 12, 
-              padding: 32, 
+              padding: 24, 
               marginBottom: 20,
               textAlign: align,
               fontFamily: selectedFont.family,
-              fontSize: 56,
               color: color,
-              minHeight: 100,
-              maxHeight: 140,
-              overflow: 'hidden',
-              whiteSpace: 'pre-line',
-              lineHeight: 1.2,
             }}>
-              {previewText}
+              <div style={{ fontSize: 48, lineHeight: 1.2 }}>{nome || 'Nome'}</div>
+              {date && <div style={{ fontSize: 48 * dateScale, lineHeight: 1.2, marginTop: 4 }}>{date}</div>}
             </div>
 
-            <label style={{ fontWeight: 600 }}>Testo</label>
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Inserisci il testo"
-              style={{ ...input, fontSize: 18, minHeight: 100 }}
-              rows={4}
-            />
+            <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontWeight: 600 }}>Nome</label>
+                <p style={{ fontSize: 11, color: '#888', margin: '2px 0 6px' }}>
+                  Un defunto alla volta. Dedica in nuovo testo.
+                </p>
+                <textarea
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  placeholder="Nome Cognome"
+                  style={{ ...input, fontSize: 16, minHeight: 60, marginBottom: 0 }}
+                  rows={2}
+                />
+              </div>
+              <div style={{ width: 100 }}>
+                <label style={{ fontWeight: 600, fontSize: 13 }}>Altezza (cm)</label>
+                <input
+                  type="number"
+                  value={fontSizeCm}
+                  onChange={(e) => setFontSizeCm(Number(e.target.value))}
+                  step={0.5}
+                  min={1}
+                  style={{ ...input, marginTop: 22, marginBottom: 0 }}
+                />
+              </div>
+            </div>
 
-            <label style={{ fontSize: 12, color: '#888' }}>Caratteri speciali</label>
+            <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontWeight: 600 }}>Date</label>
+                <textarea
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  placeholder="01.01.1900 - 01.01.2000"
+                  style={{ ...input, fontSize: 16, minHeight: 50, marginBottom: 0 }}
+                  rows={2}
+                />
+              </div>
+              <div style={{ width: 100 }}>
+                <label style={{ fontWeight: 600, fontSize: 13 }}>Altezza (cm)</label>
+                <input
+                  type="text"
+                  value={dateSizeCm.toFixed(1)}
+                  readOnly
+                  style={{ ...input, marginTop: 22, marginBottom: 0, background: '#f0f0f0' }}
+                />
+              </div>
+            </div>
+
             <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: 12, color: '#888' }}>Caratteri:</span>
               {SPECIAL_CHARS.map((c) => (
                 <button
                   key={c}
-                  onClick={() => addSpecialChar(c)}
+                  onClick={() => addSpecialChar(c, 'nome')}
                   style={{
-                    width: 32,
-                    height: 32,
+                    width: 28,
+                    height: 28,
                     border: '1px solid #ddd',
                     borderRadius: 4,
                     background: 'white',
                     cursor: 'pointer',
-                    fontSize: 16,
+                    fontSize: 14,
                   }}
                 >
                   {c}
                 </button>
               ))}
               
-              <span style={{ marginLeft: 16, fontSize: 13, fontWeight: 600 }}>Allineamento:</span>
+              <span style={{ marginLeft: 12, fontSize: 13, fontWeight: 600 }}>Allineamento:</span>
               <button
                 onClick={() => setAlign('left')}
                 style={{ ...alignBtn, background: align === 'left' ? '#333' : 'white', color: align === 'left' ? 'white' : '#333' }}
@@ -214,40 +278,26 @@ const addSpecialChar = (char: string) => {
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: 40, marginBottom: 20 }}>
-              <div>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: 8 }}>Altezza (cm)</label>
-                <input
-                  type="number"
-                  value={fontSizeCm}
-                  onChange={(e) => setFontSizeCm(Number(e.target.value))}
-                  step={0.5}
-                  min={1}
-                  style={{ ...input, width: 100, marginBottom: 0 }}
-                />
-              </div>
-
-              <div style={{ flex: 1 }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: 8 }}>
-                  Colore: <span style={{ fontWeight: 400, color: '#666' }}>{selectedColorName}</span>
-                </label>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {COLORS.map((c) => (
-                    <div
-                      key={c.value}
-                      onClick={() => setColor(c.value)}
-                      style={{
-                        width: 28,
-                        height: 28,
-                        background: c.value,
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        border: color === c.value ? '3px solid #333' : '1px solid #ccc',
-                      }}
-                      title={c.name}
-                    />
-                  ))}
-                </div>
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ fontWeight: 600, display: 'block', marginBottom: 8 }}>
+                Colore: <span style={{ fontWeight: 400, color: '#666' }}>{selectedColorName}</span>
+              </label>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {COLORS.map((c) => (
+                  <div
+                    key={c.value}
+                    onClick={() => setColor(c.value)}
+                    style={{
+                      width: 28,
+                      height: 28,
+                      background: c.value,
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      border: color === c.value ? '3px solid #333' : '1px solid #ccc',
+                    }}
+                    title={c.name}
+                  />
+                ))}
               </div>
             </div>
 
