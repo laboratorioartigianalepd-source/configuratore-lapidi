@@ -66,6 +66,9 @@ const INCISIONI_CATEGORIES = [
       { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png', innerRatio: 0.50 },
       { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png', innerRatio: 0.55 },
       { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png', innerRatio: 0.70 },
+	  { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png', innerRatio: 0.70 },
+	  { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png', innerRatio: 0.70 }
+	  ,
     ],
   },
   {
