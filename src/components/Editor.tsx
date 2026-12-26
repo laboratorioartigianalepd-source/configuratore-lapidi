@@ -14,6 +14,18 @@ const PREDEFINED_SIZES = [
   { label: '18×24', w: 18, h: 24 },
 ];
 
+const HEIGHT_SIZES = [
+  { label: 'H8', h: 8 },
+  { label: 'H10', h: 10 },
+  { label: 'H12', h: 12 },
+  { label: 'H14', h: 14 },
+  { label: 'H16', h: 16 },
+  { label: 'H18', h: 18 },
+  { label: 'H20', h: 20 },
+  { label: 'H22', h: 22 },
+  { label: 'H24', h: 24 },
+];
+
 const IMAGE_COLORS = [
   { name: 'Naturale', color: 'natural' },
   { name: 'Oro', color: '#D4AF37' },
@@ -75,7 +87,24 @@ const INCISIONI_CATEGORIES = [
     name: 'Croci',
     image: '/accessori/cat-croci.jpg',
     subtypes: [
-      { id: 'cro-01', name: 'Croce', imageUrl: '/accessori/cro.01.png' },
+      { id: 'CRO.01', name: 'CRO.01', imageUrl: '/accessori/croci/CRO.01.png' },
+      { id: 'CRO.02', name: 'CRO.02', imageUrl: '/accessori/croci/CRO.02.png' },
+      { id: 'CRO.03', name: 'CRO.03', imageUrl: '/accessori/croci/CRO.03.png' },
+      { id: 'CRO.04', name: 'CRO.04', imageUrl: '/accessori/croci/CRO.04.png' },
+      { id: 'CRO.05', name: 'CRO.05', imageUrl: '/accessori/croci/CRO.05.png' },
+      { id: 'CRO.06', name: 'CRO.06', imageUrl: '/accessori/croci/CRO.06.png' },
+      { id: 'CRO.07', name: 'CRO.07', imageUrl: '/accessori/croci/CRO.07.png' },
+      { id: 'CRO.08', name: 'CRO.08', imageUrl: '/accessori/croci/CRO.08.png' },
+      { id: 'CRO.09', name: 'CRO.09', imageUrl: '/accessori/croci/CRO.09.png' },
+      { id: 'CRO.10', name: 'CRO.10', imageUrl: '/accessori/croci/CRO.10.png' },
+      { id: 'CRO.11', name: 'CRO.11', imageUrl: '/accessori/croci/CRO.11.png' },
+      { id: 'CRO.12', name: 'CRO.12', imageUrl: '/accessori/croci/CRO.12.png' },
+      { id: 'CRO.13', name: 'CRO.13', imageUrl: '/accessori/croci/CRO.13.png' },
+      { id: 'CRO.14', name: 'CRO.14', imageUrl: '/accessori/croci/CRO.14.png' },
+      { id: 'CRO.15', name: 'CRO.15', imageUrl: '/accessori/croci/CRO.15.png' },
+      { id: 'CRO.16', name: 'CRO.16', imageUrl: '/accessori/croci/CRO.16.png' },
+      { id: 'CRO.17', name: 'CRO.17', imageUrl: '/accessori/croci/CRO.17.png' },
+      { id: 'CRO.18', name: 'CRO.18', imageUrl: '/accessori/croci/CRO.18.png' },
     ],
   },
   {
@@ -83,10 +112,10 @@ const INCISIONI_CATEGORIES = [
     name: 'Immagini sacre',
     image: '/accessori/cat-sacre.jpg',
     subtypes: [
-      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg' },
-      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg' },
-      { id: 'angeli', name: 'Angeli', image: '/accessori/sub-angeli.jpg' },
-      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg' },
+      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `MAD.${String(i+1).padStart(2,'0')}`, name: `MAD.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/madonne/MAD.${String(i+1).padStart(2,'0')}.png` })) },
+      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `CRI.${String(i+1).padStart(2,'0')}`, name: `CRI.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/cristi/CRI.${String(i+1).padStart(2,'0')}.png` })) },
+      { id: 'angeli', name: 'Angeli', image: '/accessori/sub-angeli.jpg', items: Array.from({length: 6}, (_, i) => ({ id: `ANG.${String(i+1).padStart(2,'0')}`, name: `ANG.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/angeli/ANG.${String(i+1).padStart(2,'0')}.png` })) },
+      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `SAN.${String(i+1).padStart(2,'0')}`, name: `SAN.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/santi/SAN.${String(i+1).padStart(2,'0')}.png` })) },
     ],
   },
   {
@@ -239,9 +268,10 @@ export default function Editor() {
   const [showIncisioni, setShowIncisioni] = useState(false);
   const [showBorchie, setShowBorchie] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'size'>('category');
+  const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'items' | 'size'>('category');
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubtype, setSelectedSubtype] = useState<any>(null);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
   const [selectedColor, setSelectedColor] = useState('natural');
   const [flipX, setFlipX] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -323,18 +353,42 @@ export default function Editor() {
     if (obj?.type === 'text') {
       setEditingText(obj);
       setShowAddText(true);
-    } else if (obj?.type === 'image' && obj.accessoryName?.startsWith('INCA')) {
+    } else if (obj?.type === 'image' && obj.accessoryName) {
       setEditingImage(obj);
       setSelectedColor(obj.color || 'natural');
       setFlipX(obj.scaleX || 1);
       setRotation(obj.rotation || 0);
-      const cat = INCISIONI_CATEGORIES.find(c => c.id === 'fotoscavo');
-      const sub = cat?.subtypes.find(s => s.name === obj.accessoryName);
-      if (cat && sub) {
-        setSelectedCategory(cat);
-        setSelectedSubtype(sub);
-        setIncisioniStep('size');
-        setShowIncisioni(true);
+      
+      const name = obj.accessoryName;
+      let catId = '';
+      if (name.startsWith('INCA')) catId = 'fotoscavo';
+      else if (name.startsWith('CRO')) catId = 'croci';
+      else if (name.startsWith('MAD') || name.startsWith('CRI') || name.startsWith('ANG') || name.startsWith('SAN')) catId = 'sacre';
+      
+      if (catId) {
+        const cat = INCISIONI_CATEGORIES.find(c => c.id === catId);
+        if (cat) {
+          setSelectedCategory(cat);
+          if (catId === 'sacre') {
+            const sub = cat.subtypes.find((s: any) => name.startsWith(s.id.toUpperCase().slice(0, 3)));
+            if (sub && sub.items) {
+              const item = sub.items.find((i: any) => i.name === name);
+              if (item) {
+                setSelectedSubtype(sub);
+                setSelectedItem(item);
+                setIncisioniStep('size');
+                setShowIncisioni(true);
+              }
+            }
+          } else {
+            const sub = cat.subtypes.find((s: any) => s.name === name);
+            if (sub) {
+              setSelectedSubtype(sub);
+              setIncisioniStep('size');
+              setShowIncisioni(true);
+            }
+          }
+        }
       }
     }
   };
@@ -358,13 +412,14 @@ export default function Editor() {
     setSelectedId(null);
   };
 
-  const addIncisione = (size?: { w: number; h: number; label: string }) => {
-    if (!selectedSubtype) return;
+  const addIncisione = (size?: { w?: number; h: number; label: string }) => {
+    const item = selectedItem || selectedSubtype;
+    if (!item) return;
     
     const heightCm = size ? size.h : 15;
-    const ratio = selectedSubtype.innerRatio || 1;
+    const ratio = item.innerRatio || 1;
     const adjustedHeight = heightCm / ratio;
-    const imageUrl = selectedSubtype.imageUrl || selectedSubtype.image;
+    const imageUrl = item.imageUrl || item.image;
     const sizeLabel = size ? size.label : '';
     
     if (editingImage) {
@@ -385,7 +440,7 @@ export default function Editor() {
         y: 5,
         fixedHeightPx: adjustedHeight * scale,
         lockedSize: !!size,
-        accessoryName: selectedSubtype.name,
+        accessoryName: item.name,
         scaleX: flipX,
         rotation: rotation,
         color: selectedColor === 'natural' ? undefined : selectedColor,
@@ -403,6 +458,7 @@ export default function Editor() {
     setIncisioniStep('category');
     setSelectedCategory(null);
     setSelectedSubtype(null);
+    setSelectedItem(null);
     setEditingImage(null);
   };
 
@@ -450,6 +506,10 @@ export default function Editor() {
     cursor: 'pointer',
     fontSize: 16,
   };
+
+  const usesHeightSizes = selectedCategory?.id === 'croci' || selectedCategory?.id === 'sacre';
+  const sizesToShow = usesHeightSizes ? HEIGHT_SIZES : PREDEFINED_SIZES;
+  const currentItem = selectedItem || selectedSubtype;
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5', touchAction: 'none' }}>
@@ -747,7 +807,7 @@ export default function Editor() {
         <div style={modalOverlay}>
           <div style={{ 
             ...modalContent, 
-            maxWidth: incisioniStep === 'subtype' ? 1400 : (incisioniStep === 'size' ? 1100 : 1200), 
+            maxWidth: incisioniStep === 'subtype' || incisioniStep === 'items' ? 1400 : (incisioniStep === 'size' ? 1100 : 1200), 
             maxHeight: '95vh', 
             width: '98%',
             backgroundImage: incisioniStep === 'size' ? 'url(/accessori/carrara.jpg)' : undefined,
@@ -756,10 +816,14 @@ export default function Editor() {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               {incisioniStep !== 'category' && (
-                <button style={btnSmall} onClick={() => setIncisioniStep(incisioniStep === 'size' ? 'subtype' : 'category')}>←</button>
+                <button style={btnSmall} onClick={() => {
+                  if (incisioniStep === 'size') setIncisioniStep(selectedItem ? 'items' : 'subtype');
+                  else if (incisioniStep === 'items') setIncisioniStep('subtype');
+                  else setIncisioniStep('category');
+                }}>←</button>
               )}
               <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>
-                {incisioniStep === 'category' ? 'Incisioni' : selectedCategory?.name}
+                {incisioniStep === 'category' ? 'Incisioni' : (incisioniStep === 'items' ? selectedSubtype?.name : selectedCategory?.name)}
               </h3>
               <button style={btnSmall} onClick={closeIncisioni}>✕</button>
             </div>
@@ -801,7 +865,7 @@ export default function Editor() {
             )}
 
             {incisioniStep === 'subtype' && selectedCategory && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: selectedCategory.id === 'sacre' ? 'repeat(4, 1fr)' : 'repeat(5, 1fr)', gap: 16 }}>
                 {selectedCategory.subtypes.map((sub: any) => (
                   <div
                     key={sub.id}
@@ -822,7 +886,11 @@ export default function Editor() {
                     }}
                     onClick={() => {
                       setSelectedSubtype(sub);
-                      setIncisioniStep('size');
+                      if (sub.items) {
+                        setIncisioniStep('items');
+                      } else {
+                        setIncisioniStep('size');
+                      }
                     }}
                   >
                     {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />}
@@ -834,7 +902,39 @@ export default function Editor() {
               </div>
             )}
 
-            {incisioniStep === 'size' && selectedSubtype && (
+            {incisioniStep === 'items' && selectedSubtype?.items && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+                {selectedSubtype.items.map((item: any) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      border: '1px solid #eee',
+                      borderRadius: 12,
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      background: 'white',
+                      minHeight: 140,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      padding: 10,
+                    }}
+                    onClick={() => {
+                      setSelectedItem(item);
+                      setIncisioniStep('size');
+                    }}
+                  >
+                    <img src={item.imageUrl} alt={item.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>
+                      {item.name}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {incisioniStep === 'size' && currentItem && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ 
                   background: 'rgba(255,255,255,0.85)', 
@@ -847,7 +947,7 @@ export default function Editor() {
                   justifyContent: 'center',
                 }}>
                   <ColoredImage
-                    src={selectedSubtype.imageUrl || selectedSubtype.image}
+                    src={currentItem.imageUrl || currentItem.image}
                     color={selectedColor}
                     style={{ 
                       maxHeight: 300, 
@@ -897,8 +997,8 @@ export default function Editor() {
 
                 <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Misura {editingImage ? '(aggiorna)' : ''}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-                    {PREDEFINED_SIZES.map((s) => (
+                  <div style={{ display: 'grid', gridTemplateColumns: usesHeightSizes ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)', gap: 8 }}>
+                    {sizesToShow.map((s) => (
                       <button 
                         key={s.label} 
                         style={{ ...btnStyle, padding: '14px 10px', fontSize: 15 }} 
