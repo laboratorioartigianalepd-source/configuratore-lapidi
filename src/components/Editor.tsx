@@ -15,16 +15,29 @@ const PREDEFINED_SIZES = [
 ];
 
 const IMAGE_COLORS = [
-  { name: 'Bronzo', color: '#8B6914' },
+  { name: 'Naturale', color: 'natural' },
   { name: 'Oro', color: '#D4AF37' },
   { name: 'Argento', color: '#C0C0C0' },
-  { name: 'Nero', color: '#222222' },
-  { name: 'Marrone', color: '#5D4037' },
+  { name: 'Bronzo', color: '#8B6914' },
   { name: 'Rame', color: '#B87333' },
-  { name: 'Verde', color: '#2E7D32' },
-  { name: 'Blu', color: '#1565C0' },
+  { name: 'Marrone', color: '#5D4037' },
+  { name: 'Marrone scuro', color: '#3E2723' },
+  { name: 'Rosso scuro', color: '#7B241C' },
   { name: 'Rosso', color: '#C62828' },
+  { name: 'Arancio', color: '#E65100' },
+  { name: 'Giallo', color: '#F9A825' },
+  { name: 'Verde', color: '#2E7D32' },
+  { name: 'Verde scuro', color: '#1B5E20' },
+  { name: 'Grigio', color: '#616161' },
+  { name: 'Nero', color: '#222222' },
   { name: 'Bianco', color: '#FFFFFF' },
+  { name: 'Rosa', color: '#F48FB1' },
+  { name: 'Rosa chiaro', color: '#FCE4EC' },
+  { name: 'Magenta', color: '#C2185B' },
+  { name: 'Viola', color: '#7B1FA2' },
+  { name: 'Blu', color: '#1565C0' },
+  { name: 'Blu scuro', color: '#0D47A1' },
+  { name: 'Azzurro', color: '#29B6F6' },
 ];
 
 const INCISIONI_CATEGORIES = [
@@ -35,12 +48,12 @@ const INCISIONI_CATEGORIES = [
     subtypes: [
       { id: 'INCA1', name: 'INCA1', imageUrl: '/accessori/inca/INCA1.png', innerRatio: 0.92 },
       { id: 'INCA2', name: 'INCA2', imageUrl: '/accessori/inca/INCA2.png', innerRatio: 0.75 },
-      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png', innerRatio: 0.85 },
+      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png', innerRatio: 1.0 },
       { id: 'INCA4', name: 'INCA4', imageUrl: '/accessori/inca/INCA4.png', innerRatio: 0.70 },
       { id: 'INCA5', name: 'INCA5', imageUrl: '/accessori/inca/INCA5.png', innerRatio: 0.70 },
       { id: 'INCA6', name: 'INCA6', imageUrl: '/accessori/inca/INCA6.png', innerRatio: 0.72 },
       { id: 'INCA7', name: 'INCA7', imageUrl: '/accessori/inca/INCA7.png', innerRatio: 0.65 },
-      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png', innerRatio: 0.60 },
+      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png', innerRatio: 0.52 },
       { id: 'INCA9', name: 'INCA9', imageUrl: '/accessori/inca/INCA9.png', innerRatio: 0.75 },
       { id: 'INCA10', name: 'INCA10', imageUrl: '/accessori/inca/INCA10.png', innerRatio: 0.70 },
       { id: 'INCA11', name: 'INCA11', imageUrl: '/accessori/inca/INCA11.png', innerRatio: 0.75 },
@@ -53,8 +66,6 @@ const INCISIONI_CATEGORIES = [
       { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png', innerRatio: 0.50 },
       { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png', innerRatio: 0.55 },
       { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png', innerRatio: 0.70 },
-      { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png', innerRatio: 0.65 },
-      { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png', innerRatio: 0.60 },
     ],
   },
   {
@@ -184,9 +195,10 @@ export default function Editor() {
   const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'size'>('category');
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubtype, setSelectedSubtype] = useState<any>(null);
-  const [selectedColor, setSelectedColor] = useState(IMAGE_COLORS[0].color);
+  const [selectedColor, setSelectedColor] = useState('natural');
   const [flipX, setFlipX] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [editingImage, setEditingImage] = useState<any>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const availableWidth = window.innerWidth - 120;
@@ -264,6 +276,19 @@ export default function Editor() {
     if (obj?.type === 'text') {
       setEditingText(obj);
       setShowAddText(true);
+    } else if (obj?.type === 'image' && obj.accessoryName?.startsWith('INCA')) {
+      setEditingImage(obj);
+      setSelectedColor(obj.color || 'natural');
+      setFlipX(obj.scaleX || 1);
+      setRotation(obj.rotation || 0);
+      const cat = INCISIONI_CATEGORIES.find(c => c.id === 'fotoscavo');
+      const sub = cat?.subtypes.find(s => s.name === obj.accessoryName);
+      if (cat && sub) {
+        setSelectedCategory(cat);
+        setSelectedSubtype(sub);
+        setIncisioniStep('size');
+        setShowIncisioni(true);
+      }
     }
   };
 
@@ -293,23 +318,37 @@ export default function Editor() {
     const ratio = selectedSubtype.innerRatio || 1;
     const adjustedHeight = heightCm / ratio;
     const imageUrl = selectedSubtype.imageUrl || selectedSubtype.image;
+    const sizeLabel = size ? size.label : '';
     
-    addObject({
-      id: crypto.randomUUID(),
-      type: 'image',
-      imageUrl: imageUrl,
-      x: 5,
-      y: 5,
-      fixedHeightPx: adjustedHeight * scale,
-      lockedSize: !!size,
-      accessoryName: selectedSubtype.name,
-      scaleX: flipX,
-      rotation: rotation,
-      color: selectedColor,
-    });
+    if (editingImage) {
+      updateObject(editingImage.id, {
+        color: selectedColor === 'natural' ? undefined : selectedColor,
+        scaleX: flipX,
+        rotation: rotation,
+        fixedHeightPx: adjustedHeight * scale,
+        sizeLabel: sizeLabel,
+      });
+      setEditingImage(null);
+    } else {
+      addObject({
+        id: crypto.randomUUID(),
+        type: 'image',
+        imageUrl: imageUrl,
+        x: 5,
+        y: 5,
+        fixedHeightPx: adjustedHeight * scale,
+        lockedSize: !!size,
+        accessoryName: selectedSubtype.name,
+        scaleX: flipX,
+        rotation: rotation,
+        color: selectedColor === 'natural' ? undefined : selectedColor,
+        sizeLabel: sizeLabel,
+      });
+    }
     closeIncisioni();
     setFlipX(1);
     setRotation(0);
+    setSelectedColor('natural');
   };
 
   const closeIncisioni = () => {
@@ -317,6 +356,7 @@ export default function Editor() {
     setIncisioniStep('category');
     setSelectedCategory(null);
     setSelectedSubtype(null);
+    setEditingImage(null);
   };
 
   const closeAccessories = () => {
@@ -386,7 +426,6 @@ export default function Editor() {
 
       <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
         <div style={{ position: 'relative' }}>
-          {/* Righello superiore */}
           <div style={{ position: 'absolute', top: -22, left: 0, width: widthPx, height: 18 }}>
             {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
               <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb' }} />
@@ -394,14 +433,12 @@ export default function Editor() {
             <div style={{ position: 'absolute', right: 0, fontSize: 11, color: '#888', top: 0 }}>{dimensions.width} cm</div>
           </div>
 
-          {/* Righello inferiore */}
           <div style={{ position: 'absolute', bottom: -22, left: 0, width: widthPx, height: 18 }}>
             {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
               <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb', bottom: 0 }} />
             ))}
           </div>
 
-          {/* Righello sinistro */}
           <div style={{ position: 'absolute', left: -22, top: 0, width: 18, height: heightPx }}>
             {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
               <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb' }} />
@@ -409,14 +446,12 @@ export default function Editor() {
             <div style={{ position: 'absolute', bottom: 0, left: -30, fontSize: 11, color: '#888', transform: 'rotate(-90deg)', transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>{dimensions.height} cm</div>
           </div>
 
-          {/* Righello destro */}
           <div style={{ position: 'absolute', right: -22, top: 0, width: 18, height: heightPx }}>
             {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
               <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb', right: 0 }} />
             ))}
           </div>
 
-          {/* Lastra */}
           <div
             ref={canvasRef}
             style={{
@@ -477,7 +512,27 @@ export default function Editor() {
                         touchAction: 'none',
                       }}
                       onPointerDown={(e) => handlePointerDown(e, obj.id)}
+                      onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
                     />
+                    {obj.sizeLabel && (
+                      <div style={{ 
+                        position: 'absolute', 
+                        top: '50%', 
+                        left: '50%', 
+                        transform: 'translate(-50%, -50%)',
+                        fontSize: 11, 
+                        color: '#555',
+                        background: 'rgba(255,255,255,0.85)',
+                        padding: '4px 8px',
+                        borderRadius: 4,
+                        fontWeight: 500,
+                        pointerEvents: 'none',
+                        textAlign: 'center',
+                        lineHeight: 1.3,
+                      }}>
+                        {obj.accessoryName}<br/>{obj.sizeLabel}
+                      </div>
+                    )}
                     {isSelected && (
                       <div 
                         style={{ 
@@ -644,7 +699,15 @@ export default function Editor() {
 
       {showIncisioni && (
         <div style={modalOverlay}>
-          <div style={{ ...modalContent, maxWidth: 1100, maxHeight: '90vh', width: '95%' }}>
+          <div style={{ 
+            ...modalContent, 
+            maxWidth: incisioniStep === 'subtype' ? 1400 : (incisioniStep === 'size' ? 1100 : 1200), 
+            maxHeight: '95vh', 
+            width: '98%',
+            backgroundImage: incisioniStep === 'size' ? 'url(/accessori/carrara.jpg)' : undefined,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               {incisioniStep !== 'category' && (
                 <button style={btnSmall} onClick={() => setIncisioniStep(incisioniStep === 'size' ? 'subtype' : 'category')}>←</button>
@@ -692,32 +755,32 @@ export default function Editor() {
             )}
 
             {incisioniStep === 'subtype' && selectedCategory && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
                 {selectedCategory.subtypes.map((sub: any) => (
                   <div
                     key={sub.id}
                     style={{
                       border: '1px solid #eee',
-                      borderRadius: 10,
+                      borderRadius: 12,
                       textAlign: 'center',
                       cursor: 'pointer',
                       backgroundImage: sub.image ? `url(${sub.image})` : undefined,
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
-                      minHeight: 100,
+                      minHeight: 140,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'flex-end',
-                      padding: 8,
+                      padding: 10,
                     }}
                     onClick={() => {
                       setSelectedSubtype(sub);
                       setIncisioniStep('size');
                     }}
                   >
-                    {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 50, objectFit: 'contain', marginBottom: 4 }} />}
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '4px 8px', borderRadius: 4, fontWeight: 600, fontSize: 12 }}>
+                    {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />}
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>
                       {sub.name}
                     </div>
                   </div>
@@ -725,54 +788,81 @@ export default function Editor() {
               </div>
             )}
 
-            {incisioniStep === 'size' && (
-              <div>
-                <p style={{ fontSize: 14, color: '#666', textAlign: 'center', marginBottom: 12 }}>Scegli misura e colore</p>
-                
-                {/* Colori + Specchia + Ruota */}
-                <div style={{ display: 'flex', gap: 12, justifyContent: 'center', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
-                  {IMAGE_COLORS.map((c) => (
-                    <button
-                      key={c.name}
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '50%',
-                        background: c.color,
-                        border: selectedColor === c.color ? '3px solid #333' : '2px solid #ddd',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => setSelectedColor(c.color)}
-                      title={c.name}
-                    />
-                  ))}
+            {incisioniStep === 'size' && selectedSubtype && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ 
+                  background: 'rgba(255,255,255,0.85)', 
+                  borderRadius: 12, 
+                  padding: 24, 
+                  textAlign: 'center',
+                  minHeight: 320,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <img 
+                    src={selectedSubtype.imageUrl || selectedSubtype.image} 
+                    alt={selectedSubtype.name}
+                    style={{ 
+                      maxHeight: 300, 
+                      maxWidth: '100%',
+                      objectFit: 'contain',
+                      transform: `scaleX(${flipX}) rotate(${rotation}deg)`,
+                      filter: selectedColor !== 'natural' ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(selectedColor)}deg)` : undefined,
+                    }} 
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
                   <button 
-                    style={{ ...btnStyle, padding: '8px 12px' }} 
+                    style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} 
                     onClick={() => setFlipX(flipX === 1 ? -1 : 1)}
-                    title="Specchia"
                   >
-                    ⇄
+                    ⇄ Specchia
                   </button>
                   <button 
-                    style={{ ...btnStyle, padding: '8px 12px' }} 
+                    style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} 
                     onClick={() => setRotation((rotation + 90) % 360)}
-                    title="Ruota"
                   >
-                    ↻
+                    ↻ Ruota
                   </button>
                 </div>
 
-                {/* Misure */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
-                  {PREDEFINED_SIZES.map((s) => (
-                    <button 
-                      key={s.label} 
-                      style={{ ...btnStyle, padding: '14px 10px', fontSize: 15 }} 
-                      onClick={() => addIncisione(s)}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
+                <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Colore</div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {IMAGE_COLORS.map((c) => (
+                      <button
+                        key={c.name}
+                        style={{
+                          width: 30,
+                          height: 30,
+                          borderRadius: '50%',
+                          background: c.color === 'natural' ? 'linear-gradient(45deg, #ccc 25%, #fff 25%, #fff 50%, #ccc 50%, #ccc 75%, #fff 75%)' : c.color,
+                          backgroundSize: c.color === 'natural' ? '8px 8px' : undefined,
+                          border: selectedColor === c.color ? '3px solid #333' : '2px solid #ddd',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => setSelectedColor(c.color)}
+                        title={c.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Misura {editingImage ? '(aggiorna)' : ''}</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+                    {PREDEFINED_SIZES.map((s) => (
+                      <button 
+                        key={s.label} 
+                        style={{ ...btnStyle, padding: '14px 10px', fontSize: 15 }} 
+                        onClick={() => addIncisione(s)}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -805,16 +895,28 @@ export default function Editor() {
 
 function getHueRotate(color: string): number {
   const hueMap: Record<string, number> = {
-    '#8B6914': 30,
     '#D4AF37': 40,
     '#C0C0C0': 0,
-    '#222222': 0,
-    '#5D4037': 20,
+    '#8B6914': 30,
     '#B87333': 25,
-    '#2E7D32': 90,
-    '#1565C0': 200,
+    '#5D4037': 20,
+    '#3E2723': 15,
+    '#7B241C': 0,
     '#C62828': 350,
+    '#E65100': 20,
+    '#F9A825': 45,
+    '#2E7D32': 90,
+    '#1B5E20': 100,
+    '#616161': 0,
+    '#222222': 0,
     '#FFFFFF': 0,
+    '#F48FB1': 330,
+    '#FCE4EC': 340,
+    '#C2185B': 320,
+    '#7B1FA2': 280,
+    '#1565C0': 200,
+    '#0D47A1': 210,
+    '#29B6F6': 190,
   };
   return hueMap[color] || 0;
 }
