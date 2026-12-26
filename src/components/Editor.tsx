@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useConfiguratorStore } from '../store/useConfiguratorStore';
 import AddTextPanel from './AddTextPanel';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -168,6 +168,51 @@ const ACCESSORI_CATEGORIES = [
     subtypes: [],
   },
 ];
+
+function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) {
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!src) return;
+    if (!color || color === 'natural') {
+      setDataUrl(null);
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+
+      const r = parseInt(color.slice(1, 3), 16);
+      const g = parseInt(color.slice(3, 5), 16);
+      const b = parseInt(color.slice(5, 7), 16);
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 0 && data[i] < 200) {
+          data[i] = r;
+          data[i + 1] = g;
+          data[i + 2] = b;
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+      setDataUrl(canvas.toDataURL('image/png'));
+    };
+    img.src = src;
+  }, [src, color]);
+
+  const imgSrc = dataUrl || src;
+  return <img src={imgSrc} alt="" style={style} onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} />;
+}
 
 export default function Editor() {
   const {
@@ -498,9 +543,9 @@ export default function Editor() {
               if (obj.type === 'image' && obj.imageUrl) {
                 return (
                   <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale }}>
-                    <img
+                    <ColoredImage
                       src={obj.imageUrl}
-                      alt=""
+                      color={obj.color}
                       style={{
                         height: obj.fixedHeightPx || 100,
                         width: 'auto',
@@ -508,11 +553,10 @@ export default function Editor() {
                         userSelect: 'none',
                         outline: isSelected ? '2px solid #2196f3' : 'none',
                         transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
-                        filter: obj.color ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(obj.color)}deg)` : undefined,
                         touchAction: 'none',
                       }}
-                      onPointerDown={(e) => handlePointerDown(e, obj.id)}
-                      onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
+                      onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
+                      onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
                     />
                     {obj.sizeLabel && (
                       <div style={{ 
@@ -800,16 +844,15 @@ export default function Editor() {
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                  <img 
-                    src={selectedSubtype.imageUrl || selectedSubtype.image} 
-                    alt={selectedSubtype.name}
+                  <ColoredImage
+                    src={selectedSubtype.imageUrl || selectedSubtype.image}
+                    color={selectedColor}
                     style={{ 
                       maxHeight: 300, 
                       maxWidth: '100%',
                       objectFit: 'contain',
                       transform: `scaleX(${flipX}) rotate(${rotation}deg)`,
-                      filter: selectedColor !== 'natural' ? `sepia(1) saturate(3) hue-rotate(${getHueRotate(selectedColor)}deg)` : undefined,
-                    }} 
+                    }}
                   />
                 </div>
 
@@ -891,34 +934,6 @@ export default function Editor() {
       )}
     </div>
   );
-}
-
-function getHueRotate(color: string): number {
-  const hueMap: Record<string, number> = {
-    '#D4AF37': 40,
-    '#C0C0C0': 0,
-    '#8B6914': 30,
-    '#B87333': 25,
-    '#5D4037': 20,
-    '#3E2723': 15,
-    '#7B241C': 0,
-    '#C62828': 350,
-    '#E65100': 20,
-    '#F9A825': 45,
-    '#2E7D32': 90,
-    '#1B5E20': 100,
-    '#616161': 0,
-    '#222222': 0,
-    '#FFFFFF': 0,
-    '#F48FB1': 330,
-    '#FCE4EC': 340,
-    '#C2185B': 320,
-    '#7B1FA2': 280,
-    '#1565C0': 200,
-    '#0D47A1': 210,
-    '#29B6F6': 190,
-  };
-  return hueMap[color] || 0;
 }
 
 const modalOverlay: React.CSSProperties = {
