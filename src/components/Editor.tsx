@@ -4,6 +4,25 @@ import AddTextPanel from './AddTextPanel';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 
+interface Subtype {
+  id: string;
+  name: string;
+  image?: string;
+  imageUrl?: string;
+  innerRatio?: number;
+  items?: { id: string; name: string; imageUrl: string }[];
+}
+
+interface Category {
+  id: string;
+  name: string;
+  image?: string;
+  noColor?: boolean;
+  largeSizes?: boolean;
+  advancedControls?: boolean;
+  subtypes: Subtype[];
+}
+
 const PREDEFINED_SIZES = [
   { label: '7×9', w: 7, h: 9 },
   { label: '8×10', w: 8, h: 10 },
@@ -78,7 +97,7 @@ const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,35];
 const florBasso = [15,16,17,18,19,20,21,22,28,29,30,31,32,33,34];
 
 const generateFlorItems = (numbers: number[]) => {
-  const items: any[] = [];
+  const items: { id: string; name: string; imageUrl: string }[] = [];
   numbers.forEach(n => {
     const base = `FLOR.${String(n).padStart(2,'0')}`;
     if (n === 1) {
@@ -96,7 +115,7 @@ const generateFlorItems = (numbers: number[]) => {
   return items;
 };
 
-const INCISIONI_CATEGORIES = [
+const INCISIONI_CATEGORIES: Category[] = [
   {
     id: 'fotoscavo',
     name: 'Foto scavo',
@@ -208,10 +227,10 @@ const ACCESSORI_CATEGORIES = [
     { id: 'lumino-ossario', name: 'Ossario', image: '/accessori/sub-lumino-ossario.png', heightCm: 16 },
     { id: 'lumino-loculo', name: 'Loculo', image: '/accessori/sub-lumino-loculo.png', heightCm: 20 },
   ]},
-  { id: 'libri', name: 'Libri / Pergamene', image: '/accessori/cat-libri.jpg', subtypes: [] },
-  { id: 'illuminazione', name: 'Illuminazione', image: '/accessori/cat-illuminazione.jpg', subtypes: [] },
-  { id: 'cornici', name: 'Cornici / Crocifissi', image: '/accessori/cat-cornici.jpg', subtypes: [] },
-  { id: 'targa', name: 'Targa applicata', image: '/accessori/cat-targa.jpg', subtypes: [] },
+  { id: 'libri', name: 'Libri / Pergamene', image: '/accessori/cat-libri.jpg', subtypes: [] as any[] },
+  { id: 'illuminazione', name: 'Illuminazione', image: '/accessori/cat-illuminazione.jpg', subtypes: [] as any[] },
+  { id: 'cornici', name: 'Cornici / Crocifissi', image: '/accessori/cat-cornici.jpg', subtypes: [] as any[] },
+  { id: 'targa', name: 'Targa applicata', image: '/accessori/cat-targa.jpg', subtypes: [] as any[] },
 ];
 
 function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) {
@@ -287,9 +306,9 @@ export default function Editor() {
   const [showBorchie, setShowBorchie] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'items' | 'size'>('category');
-  const [selectedCategory, setSelectedCategory] = useState<any>(null);
-  const [selectedSubtype, setSelectedSubtype] = useState<any>(null);
-  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedSubtype, setSelectedSubtype] = useState<Subtype | null>(null);
+  const [selectedItem, setSelectedItem] = useState<{ id: string; name: string; imageUrl: string } | null>(null);
   const [selectedColor, setSelectedColor] = useState('natural');
   const [flipX, setFlipX] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -391,20 +410,17 @@ export default function Editor() {
         const cat = INCISIONI_CATEGORIES.find((c) => c.id === catId);
         if (cat) {
           setSelectedCategory(cat);
-          if (['sacre', 'varie', 'fregi', 'floreale-inciso', 'floreale-bassorilievo'].includes(catId)) {
-            const sub = cat.subtypes.find((s: any) => s.items?.some((i: any) => i.name === name));
-            if (sub && sub.items) {
-              const item = sub.items.find((i: any) => i.name === name);
+          const sub = cat.subtypes.find((s) => s.items?.some((i) => i.name === name) || s.name === name);
+          if (sub) {
+            if (sub.items) {
+              const item = sub.items.find((i) => i.name === name);
               if (item) {
                 setSelectedSubtype(sub);
                 setSelectedItem(item);
                 setIncisioniStep('size');
                 setShowIncisioni(true);
               }
-            }
-          } else {
-            const sub = cat.subtypes.find((s: any) => s.name === name);
-            if (sub) {
+            } else {
               setSelectedSubtype(sub);
               setIncisioniStep('size');
               setShowIncisioni(true);
@@ -432,9 +448,9 @@ export default function Editor() {
     const item = selectedItem || selectedSubtype;
     if (!item) return;
     const heightCm = size ? size.h : 15;
-    const ratio = item.innerRatio || 1;
+    const ratio = (item as any).innerRatio || 1;
     const adjustedHeight = heightCm / ratio;
-    const imageUrl = item.imageUrl || item.image;
+    const imageUrl = (item as any).imageUrl || (item as any).image;
     const sizeLabel = size ? size.label : '';
     const finalScaleX = selectedCategory?.advancedControls ? (flipX * scaleXPercent / 100) : flipX;
 
@@ -740,7 +756,7 @@ export default function Editor() {
             )}
             {incisioniStep === 'subtype' && selectedCategory && (
               <div style={{ display: 'grid', gridTemplateColumns: selectedCategory.id === 'sacre' ? 'repeat(4, 1fr)' : 'repeat(5, 1fr)', gap: 16 }}>
-                {selectedCategory.subtypes.map((sub: any) => (
+                {selectedCategory.subtypes.map((sub) => (
                   <div key={sub.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: sub.image ? `url(${sub.image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedSubtype(sub); setIncisioniStep(sub.items ? 'items' : 'size'); }}>
                     {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />}
                     <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{sub.name}</div>
@@ -750,7 +766,7 @@ export default function Editor() {
             )}
             {incisioniStep === 'items' && selectedSubtype?.items && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
-                {selectedSubtype.items.map((item: any) => (
+                {selectedSubtype.items.map((item) => (
                   <div key={item.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', background: 'white', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedItem(item); setIncisioniStep('size'); }}>
                     <img src={item.imageUrl} alt={item.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />
                     <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{item.name}</div>
@@ -761,7 +777,7 @@ export default function Editor() {
             {incisioniStep === 'size' && currentItem && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ background: 'rgba(255,255,255,0.85)', borderRadius: 12, padding: 24, textAlign: 'center', minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <ColoredImage src={currentItem.imageUrl || currentItem.image} color={showColorPicker ? selectedColor : 'natural'} style={{ maxHeight: 300, maxWidth: '100%', objectFit: 'contain', transform: `scaleX(${flipX * (showAdvancedControls ? scaleXPercent / 100 : 1)}) rotate(${rotation}deg)` }} />
+                  <ColoredImage src={(currentItem as any).imageUrl || (currentItem as any).image} color={showColorPicker ? selectedColor : 'natural'} style={{ maxHeight: 300, maxWidth: '100%', objectFit: 'contain', transform: `scaleX(${flipX * (showAdvancedControls ? scaleXPercent / 100 : 1)}) rotate(${rotation}deg)` }} />
                 </div>
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                   <button style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setFlipX(flipX === 1 ? -1 : 1)}>⇄ Specchia</button>
