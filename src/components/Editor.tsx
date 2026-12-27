@@ -14,7 +14,7 @@ const PREDEFINED_SIZES = [
   { label: '18×24', w: 18, h: 24 },
 ];
 
-const HEIGHT_SIZES = [
+const HEIGHT_SIZES_STANDARD = [
   { label: 'H8', h: 8 },
   { label: 'H10', h: 10 },
   { label: 'H12', h: 12 },
@@ -24,6 +24,28 @@ const HEIGHT_SIZES = [
   { label: 'H20', h: 20 },
   { label: 'H22', h: 22 },
   { label: 'H24', h: 24 },
+];
+
+const HEIGHT_SIZES_LARGE = [
+  { label: 'H10', h: 10 },
+  { label: 'H12', h: 12 },
+  { label: 'H14', h: 14 },
+  { label: 'H16', h: 16 },
+  { label: 'H18', h: 18 },
+  { label: 'H20', h: 20 },
+  { label: 'H22', h: 22 },
+  { label: 'H24', h: 24 },
+  { label: 'H26', h: 26 },
+  { label: 'H28', h: 28 },
+  { label: 'H30', h: 30 },
+  { label: 'H32', h: 32 },
+  { label: 'H35', h: 35 },
+  { label: 'H40', h: 40 },
+  { label: 'H45', h: 45 },
+  { label: 'H50', h: 50 },
+  { label: 'H55', h: 55 },
+  { label: 'H60', h: 60 },
+  { label: 'H65', h: 65 },
 ];
 
 const IMAGE_COLORS = [
@@ -51,6 +73,28 @@ const IMAGE_COLORS = [
   { name: 'Blu scuro', color: '#0D47A1' },
   { name: 'Azzurro', color: '#29B6F6' },
 ];
+
+const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,35];
+const florBasso = [15,16,17,18,19,20,21,22,28,29,30,31,32,33,34];
+
+const generateFlorItems = (numbers: number[]) => {
+  const items: any[] = [];
+  numbers.forEach(n => {
+    const base = `FLOR.${String(n).padStart(2,'0')}`;
+    if (n === 1) {
+      items.push({ id: base, name: base, imageUrl: `/accessori/flor/${base}.png` });
+      items.push({ id: `${base}-rosso`, name: 'FLOR.01 Rosso', imageUrl: `/accessori/flor/${base}-rosso.png` });
+      items.push({ id: `${base}-rosa`, name: 'FLOR.01 Rosa', imageUrl: `/accessori/flor/${base}-rosa.png` });
+      items.push({ id: `${base}-bianco`, name: 'FLOR.01 Bianco', imageUrl: `/accessori/flor/${base}-bianco.png` });
+      items.push({ id: `${base}-blu-brillante`, name: 'FLOR.01 Blu brillante', imageUrl: `/accessori/flor/${base}-blu-brillante.png` });
+      items.push({ id: `${base}-blu-scuro`, name: 'FLOR.01 Blu scuro', imageUrl: `/accessori/flor/${base}-blu-scuro.png` });
+      items.push({ id: `${base}-giallo`, name: 'FLOR.01 Giallo', imageUrl: `/accessori/flor/${base}-giallo.png` });
+    } else {
+      items.push({ id: base, name: base, imageUrl: `/accessori/flor/${base}.png` });
+    }
+  });
+  return items;
+};
 
 const INCISIONI_CATEGORIES = [
   {
@@ -86,49 +130,44 @@ const INCISIONI_CATEGORIES = [
     id: 'croci',
     name: 'Croci',
     image: '/accessori/cat-croci.jpg',
-    subtypes: [
-      { id: 'CRO.01', name: 'CRO.01', imageUrl: '/accessori/croci/CRO.01.png' },
-      { id: 'CRO.02', name: 'CRO.02', imageUrl: '/accessori/croci/CRO.02.png' },
-      { id: 'CRO.03', name: 'CRO.03', imageUrl: '/accessori/croci/CRO.03.png' },
-      { id: 'CRO.04', name: 'CRO.04', imageUrl: '/accessori/croci/CRO.04.png' },
-      { id: 'CRO.05', name: 'CRO.05', imageUrl: '/accessori/croci/CRO.05.png' },
-      { id: 'CRO.06', name: 'CRO.06', imageUrl: '/accessori/croci/CRO.06.png' },
-      { id: 'CRO.07', name: 'CRO.07', imageUrl: '/accessori/croci/CRO.07.png' },
-      { id: 'CRO.08', name: 'CRO.08', imageUrl: '/accessori/croci/CRO.08.png' },
-      { id: 'CRO.09', name: 'CRO.09', imageUrl: '/accessori/croci/CRO.09.png' },
-      { id: 'CRO.10', name: 'CRO.10', imageUrl: '/accessori/croci/CRO.10.png' },
-      { id: 'CRO.11', name: 'CRO.11', imageUrl: '/accessori/croci/CRO.11.png' },
-      { id: 'CRO.12', name: 'CRO.12', imageUrl: '/accessori/croci/CRO.12.png' },
-      { id: 'CRO.13', name: 'CRO.13', imageUrl: '/accessori/croci/CRO.13.png' },
-      { id: 'CRO.14', name: 'CRO.14', imageUrl: '/accessori/croci/CRO.14.png' },
-      { id: 'CRO.15', name: 'CRO.15', imageUrl: '/accessori/croci/CRO.15.png' },
-      { id: 'CRO.16', name: 'CRO.16', imageUrl: '/accessori/croci/CRO.16.png' },
-      { id: 'CRO.17', name: 'CRO.17', imageUrl: '/accessori/croci/CRO.17.png' },
-      { id: 'CRO.18', name: 'CRO.18', imageUrl: '/accessori/croci/CRO.18.png' },
-    ],
+    subtypes: Array.from({ length: 18 }, (_, i) => ({
+      id: `CRO.${String(i + 1).padStart(2, '0')}`,
+      name: `CRO.${String(i + 1).padStart(2, '0')}`,
+      imageUrl: `/accessori/croci/CRO.${String(i + 1).padStart(2, '0')}.png`,
+    })),
   },
   {
     id: 'sacre',
     name: 'Immagini sacre',
     image: '/accessori/cat-sacre.jpg',
     subtypes: [
-      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `MAD.${String(i+1).padStart(2,'0')}`, name: `MAD.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/madonne/MAD.${String(i+1).padStart(2,'0')}.png` })) },
-      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `CRI.${String(i+1).padStart(2,'0')}`, name: `CRI.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/cristi/CRI.${String(i+1).padStart(2,'0')}.png` })) },
-      { id: 'angeli', name: 'Angeli', image: '/accessori/sub-angeli.jpg', items: Array.from({length: 6}, (_, i) => ({ id: `ANG.${String(i+1).padStart(2,'0')}`, name: `ANG.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/angeli/ANG.${String(i+1).padStart(2,'0')}.png` })) },
-      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg', items: Array.from({length: 10}, (_, i) => ({ id: `SAN.${String(i+1).padStart(2,'0')}`, name: `SAN.${String(i+1).padStart(2,'0')}`, imageUrl: `/accessori/sacre/santi/SAN.${String(i+1).padStart(2,'0')}.png` })) },
+      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `MAD.${String(i + 1).padStart(2, '0')}`, name: `MAD.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/madonne/MAD.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `CRI.${String(i + 1).padStart(2, '0')}`, name: `CRI.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/cristi/CRI.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'angeli', name: 'Angeli', image: '/accessori/sub-angeli.jpg', items: Array.from({ length: 6 }, (_, i) => ({ id: `ANG.${String(i + 1).padStart(2, '0')}`, name: `ANG.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/angeli/ANG.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `SAN.${String(i + 1).padStart(2, '0')}`, name: `SAN.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/santi/SAN.${String(i + 1).padStart(2, '0')}.png` })) },
     ],
   },
   {
     id: 'floreale-inciso',
     name: 'Decoro floreale inciso',
     image: '/accessori/cat-floreale-inciso.jpg',
-    subtypes: [],
+    noColor: true,
+    largeSizes: true,
+    advancedControls: true,
+    subtypes: [
+      { id: 'flor-inciso', name: 'Floreale inciso', image: '/accessori/sub-flor-inciso.jpg', items: generateFlorItems(florInciso) },
+    ],
   },
   {
     id: 'floreale-bassorilievo',
     name: 'Decoro floreale bassorilievo',
     image: '/accessori/cat-floreale-basso.jpg',
-    subtypes: [],
+    noColor: true,
+    largeSizes: true,
+    advancedControls: true,
+    subtypes: [
+      { id: 'flor-basso', name: 'Floreale bassorilievo', image: '/accessori/sub-flor-basso.jpg', items: generateFlorItems(florBasso) },
+    ],
   },
   {
     id: 'bassorilievo',
@@ -145,59 +184,34 @@ const INCISIONI_CATEGORIES = [
     id: 'varie',
     name: 'Immagini varie',
     image: '/accessori/cat-varie.jpg',
-    subtypes: [],
+    subtypes: [
+      { id: 'imm', name: 'Immagini', image: '/accessori/sub-immagini.jpg', items: Array.from({ length: 20 }, (_, i) => ({ id: `IMM.${String(i + 1).padStart(2, '0')}`, name: `IMM.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/varie/IMM.${String(i + 1).padStart(2, '0')}.png` })) },
+    ],
   },
   {
     id: 'fregi',
     name: 'Fregi',
     image: '/accessori/cat-fregi.jpg',
-    subtypes: [],
+    largeSizes: true,
+    subtypes: [
+      { id: 'freg', name: 'Fregi', image: '/accessori/sub-fregi.jpg', items: Array.from({ length: 20 }, (_, i) => ({ id: `FREG.${String(i + 1).padStart(2, '0')}`, name: `FREG.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/fregi/FREG.${String(i + 1).padStart(2, '0')}.png` })) },
+    ],
   },
 ];
 
 const ACCESSORI_CATEGORIES = [
-  {
-    id: 'vaso',
-    name: 'Vaso',
-    image: '/accessori/cat-vaso.jpg',
-    subtypes: [
-      { id: 'vaso-ossario', name: 'Ossario', image: '/accessori/sub-vaso-ossario.png', heightCm: 16 },
-      { id: 'vaso-loculo', name: 'Loculo', image: '/accessori/sub-vaso-loculo.png', heightCm: 20 },
-    ],
-  },
-  {
-    id: 'lumino',
-    name: 'Lumino',
-    image: '/accessori/cat-lumino.jpg',
-    subtypes: [
-      { id: 'lumino-ossario', name: 'Ossario', image: '/accessori/sub-lumino-ossario.png', heightCm: 16 },
-      { id: 'lumino-loculo', name: 'Loculo', image: '/accessori/sub-lumino-loculo.png', heightCm: 20 },
-    ],
-  },
-  {
-    id: 'libri',
-    name: 'Libri / Pergamene',
-    image: '/accessori/cat-libri.jpg',
-    subtypes: [],
-  },
-  {
-    id: 'illuminazione',
-    name: 'Illuminazione',
-    image: '/accessori/cat-illuminazione.jpg',
-    subtypes: [],
-  },
-  {
-    id: 'cornici',
-    name: 'Cornici / Crocifissi',
-    image: '/accessori/cat-cornici.jpg',
-    subtypes: [],
-  },
-  {
-    id: 'targa',
-    name: 'Targa applicata',
-    image: '/accessori/cat-targa.jpg',
-    subtypes: [],
-  },
+  { id: 'vaso', name: 'Vaso', image: '/accessori/cat-vaso.jpg', subtypes: [
+    { id: 'vaso-ossario', name: 'Ossario', image: '/accessori/sub-vaso-ossario.png', heightCm: 16 },
+    { id: 'vaso-loculo', name: 'Loculo', image: '/accessori/sub-vaso-loculo.png', heightCm: 20 },
+  ]},
+  { id: 'lumino', name: 'Lumino', image: '/accessori/cat-lumino.jpg', subtypes: [
+    { id: 'lumino-ossario', name: 'Ossario', image: '/accessori/sub-lumino-ossario.png', heightCm: 16 },
+    { id: 'lumino-loculo', name: 'Loculo', image: '/accessori/sub-lumino-loculo.png', heightCm: 20 },
+  ]},
+  { id: 'libri', name: 'Libri / Pergamene', image: '/accessori/cat-libri.jpg', subtypes: [] },
+  { id: 'illuminazione', name: 'Illuminazione', image: '/accessori/cat-illuminazione.jpg', subtypes: [] },
+  { id: 'cornici', name: 'Cornici / Crocifissi', image: '/accessori/cat-cornici.jpg', subtypes: [] },
+  { id: 'targa', name: 'Targa applicata', image: '/accessori/cat-targa.jpg', subtypes: [] },
 ];
 
 function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) {
@@ -209,7 +223,6 @@ function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) 
       setDataUrl(null);
       return;
     }
-
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -218,15 +231,12 @@ function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) 
       canvas.height = img.height;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-
       ctx.drawImage(img, 0, 0);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;
-
       const r = parseInt(color.slice(1, 3), 16);
       const g = parseInt(color.slice(3, 5), 16);
       const b = parseInt(color.slice(5, 7), 16);
-
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] > 0 && data[i] < 200) {
           data[i] = r;
@@ -234,16 +244,22 @@ function ColoredImage({ src, color, style, onPointerDown, onDoubleClick }: any) 
           data[i + 2] = b;
         }
       }
-
       ctx.putImageData(imageData, 0, 0);
       setDataUrl(canvas.toDataURL('image/png'));
     };
     img.src = src;
   }, [src, color]);
 
-  const imgSrc = dataUrl || src;
-  return <img src={imgSrc} alt="" style={style} onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} />;
+  return <img src={dataUrl || src} alt="" style={style} onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} />;
 }
+
+const shouldShowCrosshair = (name?: string) => {
+  if (!name) return false;
+  return name.startsWith('INCA') || name.startsWith('CRO') || 
+         name.startsWith('MAD') || name.startsWith('CRI') || 
+         name.startsWith('ANG') || name.startsWith('SAN') ||
+         name.toLowerCase().includes('vaso') || name.toLowerCase().includes('lumino');
+};
 
 export default function Editor() {
   const {
@@ -252,6 +268,8 @@ export default function Editor() {
     objects,
     totalPrice,
     projectInfo,
+    tombType,
+    tombModel,
     addObject,
     updateObject,
     removeObject,
@@ -275,10 +293,12 @@ export default function Editor() {
   const [selectedColor, setSelectedColor] = useState('natural');
   const [flipX, setFlipX] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [scaleXPercent, setScaleXPercent] = useState(100);
   const [editingImage, setEditingImage] = useState<any>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const availableWidth = window.innerWidth - 120;
+  const availableWidth = tombType === 'terra' ? (window.innerWidth - 500) : (window.innerWidth - 120);
   const availableHeight = window.innerHeight - 200;
   const scale = Math.min(
     availableWidth / (dimensions?.width || 80),
@@ -297,6 +317,8 @@ export default function Editor() {
         material,
         objects,
         totalPrice,
+        tombType,
+        tombModel,
         createdAt: serverTimestamp(),
       });
       alert('Salvato');
@@ -308,10 +330,8 @@ export default function Editor() {
   const handlePointerDown = (e: React.PointerEvent, id: string) => {
     e.stopPropagation();
     e.preventDefault();
-    
     const obj = objects.find((o) => o.id === id);
     if (!obj) return;
-
     const startX = e.clientX;
     const startY = e.clientY;
     const startObjX = obj.x;
@@ -321,26 +341,23 @@ export default function Editor() {
     const onPointerMove = (moveEvent: PointerEvent) => {
       const dx = moveEvent.clientX - startX;
       const dy = moveEvent.clientY - startY;
-      
       if (!isDragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
         isDragging = true;
         setSelectedId(null);
+        if (shouldShowCrosshair(obj.accessoryName)) {
+          setDraggingId(id);
+        }
       }
-      
       if (isDragging) {
-        updateObject(id, { 
-          x: startObjX + dx / scale, 
-          y: startObjY + dy / scale 
-        });
+        updateObject(id, { x: startObjX + dx / scale, y: startObjY + dy / scale });
       }
     };
 
     const onPointerUp = () => {
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerup', onPointerUp);
-      if (!isDragging) {
-        setSelectedId(prev => prev === id ? null : id);
-      }
+      setDraggingId(null);
+      if (!isDragging) setSelectedId((prev) => (prev === id ? null : id));
     };
 
     document.addEventListener('pointermove', onPointerMove);
@@ -358,19 +375,24 @@ export default function Editor() {
       setSelectedColor(obj.color || 'natural');
       setFlipX(obj.scaleX || 1);
       setRotation(obj.rotation || 0);
-      
+      setScaleXPercent(obj.scaleXPercent || 100);
       const name = obj.accessoryName;
       let catId = '';
       if (name.startsWith('INCA')) catId = 'fotoscavo';
       else if (name.startsWith('CRO')) catId = 'croci';
       else if (name.startsWith('MAD') || name.startsWith('CRI') || name.startsWith('ANG') || name.startsWith('SAN')) catId = 'sacre';
-      
+      else if (name.startsWith('IMM')) catId = 'varie';
+      else if (name.startsWith('FREG')) catId = 'fregi';
+      else if (name.startsWith('FLOR')) {
+        const num = parseInt(name.replace(/[RG]$/, '').split('.')[1]);
+        catId = florInciso.includes(num) ? 'floreale-inciso' : 'floreale-bassorilievo';
+      }
       if (catId) {
-        const cat = INCISIONI_CATEGORIES.find(c => c.id === catId);
+        const cat = INCISIONI_CATEGORIES.find((c) => c.id === catId);
         if (cat) {
           setSelectedCategory(cat);
-          if (catId === 'sacre') {
-            const sub = cat.subtypes.find((s: any) => name.startsWith(s.id.toUpperCase().slice(0, 3)));
+          if (['sacre', 'varie', 'fregi', 'floreale-inciso', 'floreale-bassorilievo'].includes(catId)) {
+            const sub = cat.subtypes.find((s: any) => s.items?.some((i: any) => i.name === name));
             if (sub && sub.items) {
               const item = sub.items.find((i: any) => i.name === name);
               if (item) {
@@ -397,13 +419,7 @@ export default function Editor() {
     if (!selectedId) return;
     const obj = objects.find((o) => o.id === selectedId);
     if (!obj) return;
-    
-    addObject({
-      ...obj,
-      id: crypto.randomUUID(),
-      x: obj.x + 2,
-      y: obj.y + 2,
-    });
+    addObject({ ...obj, id: crypto.randomUUID(), x: obj.x + 2, y: obj.y + 2 });
   };
 
   const deleteSelected = () => {
@@ -415,41 +431,44 @@ export default function Editor() {
   const addIncisione = (size?: { w?: number; h: number; label: string }) => {
     const item = selectedItem || selectedSubtype;
     if (!item) return;
-    
     const heightCm = size ? size.h : 15;
     const ratio = item.innerRatio || 1;
     const adjustedHeight = heightCm / ratio;
     const imageUrl = item.imageUrl || item.image;
     const sizeLabel = size ? size.label : '';
-    
+    const finalScaleX = selectedCategory?.advancedControls ? (flipX * scaleXPercent / 100) : flipX;
+
     if (editingImage) {
       updateObject(editingImage.id, {
-        color: selectedColor === 'natural' ? undefined : selectedColor,
-        scaleX: flipX,
-        rotation: rotation,
+        color: selectedCategory?.noColor ? undefined : (selectedColor === 'natural' ? undefined : selectedColor),
+        scaleX: finalScaleX,
+        rotation,
         fixedHeightPx: adjustedHeight * scale,
-        sizeLabel: sizeLabel,
+        sizeLabel,
+        scaleXPercent: selectedCategory?.advancedControls ? scaleXPercent : undefined,
       });
       setEditingImage(null);
     } else {
       addObject({
         id: crypto.randomUUID(),
         type: 'image',
-        imageUrl: imageUrl,
+        imageUrl,
         x: 5,
         y: 5,
         fixedHeightPx: adjustedHeight * scale,
         lockedSize: !!size,
         accessoryName: item.name,
-        scaleX: flipX,
-        rotation: rotation,
-        color: selectedColor === 'natural' ? undefined : selectedColor,
-        sizeLabel: sizeLabel,
+        scaleX: finalScaleX,
+        rotation,
+        color: selectedCategory?.noColor ? undefined : (selectedColor === 'natural' ? undefined : selectedColor),
+        sizeLabel,
+        scaleXPercent: selectedCategory?.advancedControls ? scaleXPercent : undefined,
       });
     }
     closeIncisioni();
     setFlipX(1);
     setRotation(0);
+    setScaleXPercent(100);
     setSelectedColor('natural');
   };
 
@@ -488,6 +507,10 @@ export default function Editor() {
   const widthPx = dimensions.width * scale;
   const heightPx = dimensions.height * scale;
 
+  const draggingObj = draggingId ? objects.find(o => o.id === draggingId) : null;
+  const crosshairX = draggingObj ? (draggingObj.x * scale + (draggingObj.fixedHeightPx || 100) / 2) : 0;
+  const crosshairY = draggingObj ? (draggingObj.y * scale + (draggingObj.fixedHeightPx || 100) / 2) : 0;
+
   const btnStyle: React.CSSProperties = {
     padding: '8px 14px',
     border: '1px solid #e0e0e0',
@@ -507,9 +530,122 @@ export default function Editor() {
     fontSize: 16,
   };
 
-  const usesHeightSizes = selectedCategory?.id === 'croci' || selectedCategory?.id === 'sacre';
-  const sizesToShow = usesHeightSizes ? HEIGHT_SIZES : PREDEFINED_SIZES;
+  const usesLargeSizes = selectedCategory?.largeSizes;
+  const sizesToShow = selectedCategory?.id === 'fotoscavo' ? PREDEFINED_SIZES : (usesLargeSizes ? HEIGHT_SIZES_LARGE : HEIGHT_SIZES_STANDARD);
   const currentItem = selectedItem || selectedSubtype;
+  const showColorPicker = !selectedCategory?.noColor;
+  const showAdvancedControls = selectedCategory?.advancedControls;
+
+  const modelImage = tombModel ? `/modelli/${tombModel.toLowerCase().replace('.', '')}-3d.jpg` : '';
+
+  const canvasContent = (
+    <div style={{ position: 'relative' }}>
+      <div style={{ position: 'absolute', top: -22, left: 0, width: widthPx, height: 18 }}>
+        {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb' }} />
+        ))}
+        <div style={{ position: 'absolute', right: 0, fontSize: 11, color: '#888', top: 0 }}>{dimensions.width} cm</div>
+      </div>
+      <div style={{ position: 'absolute', bottom: -22, left: 0, width: widthPx, height: 18 }}>
+        {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb', bottom: 0 }} />
+        ))}
+      </div>
+      <div style={{ position: 'absolute', left: -22, top: 0, width: 18, height: heightPx }}>
+        {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb' }} />
+        ))}
+        <div style={{ position: 'absolute', bottom: 0, left: -30, fontSize: 11, color: '#888', transform: 'rotate(-90deg)', transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>{dimensions.height} cm</div>
+      </div>
+      <div style={{ position: 'absolute', right: -22, top: 0, width: 18, height: heightPx }}>
+        {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb', right: 0 }} />
+        ))}
+      </div>
+      <div
+        ref={canvasRef}
+        style={{
+          position: 'relative',
+          width: widthPx,
+          height: heightPx,
+          background: material?.color || '#f0ece7',
+          border: '1px solid #ddd',
+          boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+          touchAction: 'none',
+        }}
+        onClick={() => setSelectedId(null)}
+      >
+        {draggingId && draggingObj && (
+          <>
+            <div style={{ position: 'absolute', left: crosshairX, top: 0, width: 1, height: heightPx, background: 'rgba(220, 50, 50, 0.6)', pointerEvents: 'none', zIndex: 50 }} />
+            <div style={{ position: 'absolute', left: 0, top: crosshairY, width: widthPx, height: 1, background: 'rgba(220, 50, 50, 0.6)', pointerEvents: 'none', zIndex: 50 }} />
+          </>
+        )}
+        {objects.map((obj) => {
+          const isSelected = selectedId === obj.id;
+          if (obj.type === 'text') {
+            const dateScale = obj.dateSizeCm && obj.fontSizeCm ? obj.dateSizeCm / obj.fontSizeCm : 0.6;
+            return (
+              <div
+                key={obj.id}
+                style={{
+                  position: 'absolute',
+                  left: obj.x * scale,
+                  top: obj.y * scale,
+                  cursor: 'move',
+                  userSelect: 'none',
+                  outline: isSelected ? '2px solid #2196f3' : 'none',
+                  fontFamily: obj.fontFamily || 'serif',
+                  color: obj.color || '#333',
+                  textAlign: obj.align || 'left',
+                  lineHeight: 1.15,
+                  touchAction: 'none',
+                }}
+                onPointerDown={(e) => handlePointerDown(e, obj.id)}
+                onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
+              >
+                <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome || obj.text}</div>
+                {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, whiteSpace: 'pre-line' }}>{obj.date}</div>}
+              </div>
+            );
+          }
+          if (obj.type === 'image' && obj.imageUrl) {
+            return (
+              <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale }}>
+                <ColoredImage
+                  src={obj.imageUrl}
+                  color={obj.color}
+                  style={{
+                    height: obj.fixedHeightPx || 100,
+                    width: 'auto',
+                    cursor: 'move',
+                    userSelect: 'none',
+                    outline: isSelected ? '2px solid #2196f3' : 'none',
+                    transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
+                    touchAction: 'none',
+                  }}
+                  onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
+                  onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
+                />
+                {obj.sizeLabel && (
+                  <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 11, color: '#555', background: 'rgba(255,255,255,0.85)', padding: '4px 8px', borderRadius: 4, fontWeight: 500, pointerEvents: 'none', textAlign: 'center', lineHeight: 1.3 }}>
+                    {obj.accessoryName}<br/>{obj.sizeLabel}
+                  </div>
+                )}
+                {isSelected && (
+                  <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); duplicateSelected(); }} title="Duplica">⧉</button>
+                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#fff5f5', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteSelected(); }} title="Elimina">🗑</button>
+                  </div>
+                )}
+              </div>
+            );
+          }
+          return null;
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f5f5f5', touchAction: 'none' }}>
@@ -528,275 +664,57 @@ export default function Editor() {
         <div style={{ padding: '6px 16px', fontSize: 13, color: '#666', background: 'white', borderBottom: '1px solid #eee' }}>
           <strong>{projectInfo.nomeDefunto}</strong>
           {projectInfo.borchie && ' · Borchie'}
+          {tombType === 'terra' && tombModel && ` · ${tombModel}`}
         </div>
       )}
 
       <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-        <div style={{ position: 'relative' }}>
-          <div style={{ position: 'absolute', top: -22, left: 0, width: widthPx, height: 18 }}>
-            {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
-              <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb' }} />
-            ))}
-            <div style={{ position: 'absolute', right: 0, fontSize: 11, color: '#888', top: 0 }}>{dimensions.width} cm</div>
+        {tombType === 'terra' && modelImage ? (
+          <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
+            <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
+            {canvasContent}
           </div>
-
-          <div style={{ position: 'absolute', bottom: -22, left: 0, width: widthPx, height: 18 }}>
-            {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
-              <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb', bottom: 0 }} />
-            ))}
-          </div>
-
-          <div style={{ position: 'absolute', left: -22, top: 0, width: 18, height: heightPx }}>
-            {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
-              <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb' }} />
-            ))}
-            <div style={{ position: 'absolute', bottom: 0, left: -30, fontSize: 11, color: '#888', transform: 'rotate(-90deg)', transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>{dimensions.height} cm</div>
-          </div>
-
-          <div style={{ position: 'absolute', right: -22, top: 0, width: 18, height: heightPx }}>
-            {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
-              <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb', right: 0 }} />
-            ))}
-          </div>
-
-          <div
-            ref={canvasRef}
-            style={{
-              position: 'relative',
-              width: widthPx,
-              height: heightPx,
-              background: material?.color || '#f0ece7',
-              border: '1px solid #ddd',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
-              touchAction: 'none',
-            }}
-            onClick={() => setSelectedId(null)}
-          >
-            {objects.map((obj) => {
-              const isSelected = selectedId === obj.id;
-
-              if (obj.type === 'text') {
-                const dateScale = obj.dateSizeCm && obj.fontSizeCm ? obj.dateSizeCm / obj.fontSizeCm : 0.6;
-                return (
-                  <div
-                    key={obj.id}
-                    style={{
-                      position: 'absolute',
-                      left: obj.x * scale,
-                      top: obj.y * scale,
-                      cursor: 'move',
-                      userSelect: 'none',
-                      outline: isSelected ? '2px solid #2196f3' : 'none',
-                      fontFamily: obj.fontFamily || 'serif',
-                      color: obj.color || '#333',
-                      textAlign: obj.align || 'left',
-                      lineHeight: 1.15,
-                      touchAction: 'none',
-                    }}
-                    onPointerDown={(e) => handlePointerDown(e, obj.id)}
-                    onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
-                  >
-                    <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome || obj.text}</div>
-                    {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, whiteSpace: 'pre-line' }}>{obj.date}</div>}
-                  </div>
-                );
-              }
-
-              if (obj.type === 'image' && obj.imageUrl) {
-                return (
-                  <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale }}>
-                    <ColoredImage
-                      src={obj.imageUrl}
-                      color={obj.color}
-                      style={{
-                        height: obj.fixedHeightPx || 100,
-                        width: 'auto',
-                        cursor: 'move',
-                        userSelect: 'none',
-                        outline: isSelected ? '2px solid #2196f3' : 'none',
-                        transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
-                        touchAction: 'none',
-                      }}
-                      onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
-                      onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
-                    />
-                    {obj.sizeLabel && (
-                      <div style={{ 
-                        position: 'absolute', 
-                        top: '50%', 
-                        left: '50%', 
-                        transform: 'translate(-50%, -50%)',
-                        fontSize: 11, 
-                        color: '#555',
-                        background: 'rgba(255,255,255,0.85)',
-                        padding: '4px 8px',
-                        borderRadius: 4,
-                        fontWeight: 500,
-                        pointerEvents: 'none',
-                        textAlign: 'center',
-                        lineHeight: 1.3,
-                      }}>
-                        {obj.accessoryName}<br/>{obj.sizeLabel}
-                      </div>
-                    )}
-                    {isSelected && (
-                      <div 
-                        style={{ 
-                          position: 'absolute', 
-                          top: -42, 
-                          left: '50%', 
-                          transform: 'translateX(-50%)',
-                          display: 'flex', 
-                          gap: 6,
-                          background: 'white',
-                          padding: '6px 8px',
-                          borderRadius: 8,
-                          boxShadow: '0 3px 12px rgba(0,0,0,0.2)',
-                          zIndex: 100,
-                        }}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button 
-                          style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} 
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => { e.stopPropagation(); duplicateSelected(); }}
-                          title="Duplica"
-                        >⧉</button>
-                        <button 
-                          style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#fff5f5', cursor: 'pointer', fontSize: 18 }} 
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => { e.stopPropagation(); deleteSelected(); }}
-                          title="Elimina"
-                        >🗑</button>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              return null;
-            })}
-          </div>
-        </div>
+        ) : (
+          canvasContent
+        )}
       </div>
 
       {showAddText && (
-        <AddTextPanel 
-          onClose={() => {
-            setShowAddText(false);
-            setEditingText(null);
-          }} 
-          editObject={editingText}
-        />
+        <AddTextPanel onClose={() => { setShowAddText(false); setEditingText(null); }} editObject={editingText} />
       )}
 
       {showAccessories && (
         <div style={modalOverlay}>
           <div style={{ ...modalContent, maxWidth: 700 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              {accessoriStep !== 'category' && (
-                <button style={btnSmall} onClick={() => setAccessoriStep('category')}>←</button>
-              )}
-              <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>
-                {accessoriStep === 'category' ? 'Accessori' : selectedAccessoriCat?.name}
-              </h3>
+              {accessoriStep !== 'category' && <button style={btnSmall} onClick={() => setAccessoriStep('category')}>←</button>}
+              <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>{accessoriStep === 'category' ? 'Accessori' : selectedAccessoriCat?.name}</h3>
               <button style={btnSmall} onClick={closeAccessories}>✕</button>
             </div>
-
             {accessoriStep === 'category' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
                 {ACCESSORI_CATEGORIES.map((cat) => (
-                  <div
-                    key={cat.id}
-                    style={{
-                      border: '1px solid #eee',
-                      borderRadius: 12,
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      backgroundImage: `url(${cat.image})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      minHeight: 140,
-                      display: 'flex',
-                      alignItems: 'flex-end',
-                      justifyContent: 'center',
-                      padding: 12,
-                    }}
-                    onClick={() => {
-                      setSelectedAccessoriCat(cat);
-                      if (cat.subtypes.length > 0) {
-                        setAccessoriStep('subtype');
-                      } else {
-                        setAccessoriStep('items');
-                      }
-                    }}
-                  >
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 12px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>
-                      {cat.name}
-                    </div>
+                  <div key={cat.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: `url(${cat.image})`, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }} onClick={() => { setSelectedAccessoriCat(cat); setAccessoriStep(cat.subtypes.length > 0 ? 'subtype' : 'items'); }}>
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 12px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>{cat.name}</div>
                   </div>
                 ))}
               </div>
             )}
-
             {accessoriStep === 'subtype' && selectedAccessoriCat && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
                 {selectedAccessoriCat.subtypes.map((sub: any) => (
-                  <div
-                    key={sub.id}
-                    style={{
-                      border: '1px solid #eee',
-                      borderRadius: 12,
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      backgroundImage: sub.image ? `url(${sub.image})` : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      minHeight: 140,
-                      display: 'flex',
-                      alignItems: 'flex-end',
-                      justifyContent: 'center',
-                      padding: 12,
-                    }}
-                    onClick={() => {
-                      setSelectedAccessoriSub(sub);
-                      setAccessoriStep('items');
-                    }}
-                  >
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 12px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>
-                      {sub.name}
-                    </div>
+                  <div key={sub.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: sub.image ? `url(${sub.image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }} onClick={() => { setSelectedAccessoriSub(sub); setAccessoriStep('items'); }}>
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 12px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>{sub.name}</div>
                   </div>
                 ))}
               </div>
             )}
-
             {accessoriStep === 'items' && selectedAccessoriSub && (
               <div style={{ textAlign: 'center' }}>
                 <img src={selectedAccessoriSub.image} alt={selectedAccessoriSub.name} style={{ height: 150, objectFit: 'contain', marginBottom: 16 }} />
                 <p style={{ fontWeight: 600 }}>{selectedAccessoriSub.name}</p>
                 <p style={{ fontSize: 13, color: '#888' }}>Altezza: {selectedAccessoriSub.heightCm} cm</p>
-                <button 
-                  style={{ ...btnStyle, background: '#333', color: 'white', border: 'none', marginTop: 12 }}
-                  onClick={() => {
-                    addObject({
-                      id: crypto.randomUUID(),
-                      type: 'image',
-                      imageUrl: selectedAccessoriSub.image,
-                      x: 5,
-                      y: 5,
-                      fixedHeightPx: selectedAccessoriSub.heightCm * scale,
-                      lockedSize: true,
-                      accessoryName: selectedAccessoriSub.name,
-                      scaleX: 1,
-                      rotation: 0,
-                    });
-                    closeAccessories();
-                  }}
-                >
-                  Aggiungi alla lastra
-                </button>
+                <button style={{ ...btnStyle, background: '#333', color: 'white', border: 'none', marginTop: 12 }} onClick={() => { addObject({ id: crypto.randomUUID(), type: 'image', imageUrl: selectedAccessoriSub.image, x: 5, y: 5, fixedHeightPx: selectedAccessoriSub.heightCm * scale, lockedSize: true, accessoryName: selectedAccessoriSub.name, scaleX: 1, rotation: 0 }); closeAccessories(); }}>Aggiungi alla lastra</button>
               </div>
             )}
           </div>
@@ -805,207 +723,83 @@ export default function Editor() {
 
       {showIncisioni && (
         <div style={modalOverlay}>
-          <div style={{ 
-            ...modalContent, 
-            maxWidth: incisioniStep === 'subtype' || incisioniStep === 'items' ? 1400 : (incisioniStep === 'size' ? 1100 : 1200), 
-            maxHeight: '95vh', 
-            width: '98%',
-            backgroundImage: incisioniStep === 'size' ? 'url(/accessori/carrara.jpg)' : undefined,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}>
+          <div style={{ ...modalContent, maxWidth: incisioniStep === 'subtype' || incisioniStep === 'items' ? 1400 : (incisioniStep === 'size' ? 1100 : 1200), maxHeight: '95vh', width: '98%', backgroundImage: incisioniStep === 'size' ? 'url(/accessori/carrara.jpg)' : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              {incisioniStep !== 'category' && (
-                <button style={btnSmall} onClick={() => {
-                  if (incisioniStep === 'size') setIncisioniStep(selectedItem ? 'items' : 'subtype');
-                  else if (incisioniStep === 'items') setIncisioniStep('subtype');
-                  else setIncisioniStep('category');
-                }}>←</button>
-              )}
-              <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>
-                {incisioniStep === 'category' ? 'Incisioni' : (incisioniStep === 'items' ? selectedSubtype?.name : selectedCategory?.name)}
-              </h3>
+              {incisioniStep !== 'category' && <button style={btnSmall} onClick={() => { if (incisioniStep === 'size') setIncisioniStep(selectedItem ? 'items' : 'subtype'); else if (incisioniStep === 'items') setIncisioniStep('subtype'); else setIncisioniStep('category'); }}>←</button>}
+              <h3 style={{ margin: 0, flex: 1, textAlign: 'center' }}>{incisioniStep === 'category' ? 'Incisioni' : (incisioniStep === 'items' ? selectedSubtype?.name : selectedCategory?.name)}</h3>
               <button style={btnSmall} onClick={closeIncisioni}>✕</button>
             </div>
-
             {incisioniStep === 'category' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
                 {INCISIONI_CATEGORIES.map((cat) => (
-                  <div
-                    key={cat.id}
-                    style={{
-                      border: '1px solid #eee',
-                      borderRadius: 12,
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      backgroundImage: cat.image ? `url(${cat.image})` : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      minHeight: 140,
-                      display: 'flex',
-                      alignItems: 'flex-end',
-                      justifyContent: 'center',
-                      padding: 12,
-                    }}
-                    onClick={() => {
-                      setSelectedCategory(cat);
-                      if (cat.subtypes.length > 0) {
-                        setIncisioniStep('subtype');
-                      } else {
-                        setIncisioniStep('size');
-                      }
-                    }}
-                  >
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '8px 14px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>
-                      {cat.name}
-                    </div>
+                  <div key={cat.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: cat.image ? `url(${cat.image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }} onClick={() => { setSelectedCategory(cat); setIncisioniStep(cat.subtypes.length > 0 ? 'subtype' : 'size'); }}>
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '8px 14px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>{cat.name}</div>
                   </div>
                 ))}
               </div>
             )}
-
             {incisioniStep === 'subtype' && selectedCategory && (
               <div style={{ display: 'grid', gridTemplateColumns: selectedCategory.id === 'sacre' ? 'repeat(4, 1fr)' : 'repeat(5, 1fr)', gap: 16 }}>
                 {selectedCategory.subtypes.map((sub: any) => (
-                  <div
-                    key={sub.id}
-                    style={{
-                      border: '1px solid #eee',
-                      borderRadius: 12,
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      backgroundImage: sub.image ? `url(${sub.image})` : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      minHeight: 140,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'flex-end',
-                      padding: 10,
-                    }}
-                    onClick={() => {
-                      setSelectedSubtype(sub);
-                      if (sub.items) {
-                        setIncisioniStep('items');
-                      } else {
-                        setIncisioniStep('size');
-                      }
-                    }}
-                  >
+                  <div key={sub.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: sub.image ? `url(${sub.image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedSubtype(sub); setIncisioniStep(sub.items ? 'items' : 'size'); }}>
                     {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />}
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>
-                      {sub.name}
-                    </div>
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{sub.name}</div>
                   </div>
                 ))}
               </div>
             )}
-
             {incisioniStep === 'items' && selectedSubtype?.items && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
                 {selectedSubtype.items.map((item: any) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      border: '1px solid #eee',
-                      borderRadius: 12,
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      background: 'white',
-                      minHeight: 140,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'flex-end',
-                      padding: 10,
-                    }}
-                    onClick={() => {
-                      setSelectedItem(item);
-                      setIncisioniStep('size');
-                    }}
-                  >
+                  <div key={item.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', background: 'white', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedItem(item); setIncisioniStep('size'); }}>
                     <img src={item.imageUrl} alt={item.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>
-                      {item.name}
-                    </div>
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{item.name}</div>
                   </div>
                 ))}
               </div>
             )}
-
             {incisioniStep === 'size' && currentItem && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ 
-                  background: 'rgba(255,255,255,0.85)', 
-                  borderRadius: 12, 
-                  padding: 24, 
-                  textAlign: 'center',
-                  minHeight: 320,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <ColoredImage
-                    src={currentItem.imageUrl || currentItem.image}
-                    color={selectedColor}
-                    style={{ 
-                      maxHeight: 300, 
-                      maxWidth: '100%',
-                      objectFit: 'contain',
-                      transform: `scaleX(${flipX}) rotate(${rotation}deg)`,
-                    }}
-                  />
+                <div style={{ background: 'rgba(255,255,255,0.85)', borderRadius: 12, padding: 24, textAlign: 'center', minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <ColoredImage src={currentItem.imageUrl || currentItem.image} color={showColorPicker ? selectedColor : 'natural'} style={{ maxHeight: 300, maxWidth: '100%', objectFit: 'contain', transform: `scaleX(${flipX * (showAdvancedControls ? scaleXPercent / 100 : 1)}) rotate(${rotation}deg)` }} />
                 </div>
-
-                <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-                  <button 
-                    style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} 
-                    onClick={() => setFlipX(flipX === 1 ? -1 : 1)}
-                  >
-                    ⇄ Specchia
-                  </button>
-                  <button 
-                    style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} 
-                    onClick={() => setRotation((rotation + 90) % 360)}
-                  >
-                    ↻ Ruota
-                  </button>
+                <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setFlipX(flipX === 1 ? -1 : 1)}>⇄ Specchia</button>
+                  {showAdvancedControls ? (
+                    <>
+                      <button style={{ ...btnStyle, padding: '10px 16px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setRotation((rotation - 5 + 360) % 360)}>↺ -5°</button>
+                      <span style={{ padding: '10px 12px', background: 'rgba(255,255,255,0.9)', borderRadius: 8, fontWeight: 600 }}>{rotation}°</span>
+                      <button style={{ ...btnStyle, padding: '10px 16px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setRotation((rotation + 5) % 360)}>+5° ↻</button>
+                    </>
+                  ) : (
+                    <button style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setRotation((rotation + 90) % 360)}>↻ Ruota</button>
+                  )}
                 </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Colore</div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {IMAGE_COLORS.map((c) => (
-                      <button
-                        key={c.name}
-                        style={{
-                          width: 30,
-                          height: 30,
-                          borderRadius: '50%',
-                          background: c.color === 'natural' ? 'linear-gradient(45deg, #ccc 25%, #fff 25%, #fff 50%, #ccc 50%, #ccc 75%, #fff 75%)' : c.color,
-                          backgroundSize: c.color === 'natural' ? '8px 8px' : undefined,
-                          border: selectedColor === c.color ? '3px solid #333' : '2px solid #ddd',
-                          cursor: 'pointer',
-                        }}
-                        onClick={() => setSelectedColor(c.color)}
-                        title={c.name}
-                      />
-                    ))}
+                {showAdvancedControls && (
+                  <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Larghezza: {scaleXPercent}%</div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
+                      <button style={btnStyle} onClick={() => setScaleXPercent(Math.max(50, scaleXPercent - 5))}>-5%</button>
+                      <input type="range" min="50" max="150" value={scaleXPercent} onChange={(e) => setScaleXPercent(Number(e.target.value))} style={{ width: 200 }} />
+                      <button style={btnStyle} onClick={() => setScaleXPercent(Math.min(150, scaleXPercent + 5))}>+5%</button>
+                    </div>
                   </div>
-                </div>
-
+                )}
+                {showColorPicker && (
+                  <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Colore</div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {IMAGE_COLORS.map((c) => (
+                        <button key={c.name} style={{ width: 30, height: 30, borderRadius: '50%', background: c.color === 'natural' ? 'linear-gradient(45deg, #ccc 25%, #fff 25%, #fff 50%, #ccc 50%, #ccc 75%, #fff 75%)' : c.color, backgroundSize: c.color === 'natural' ? '8px 8px' : undefined, border: selectedColor === c.color ? '3px solid #333' : '2px solid #ddd', cursor: 'pointer' }} onClick={() => setSelectedColor(c.color)} title={c.name} />
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div style={{ background: 'rgba(255,255,255,0.9)', borderRadius: 10, padding: 14 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Misura {editingImage ? '(aggiorna)' : ''}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: usesHeightSizes ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)', gap: 8 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: usesLargeSizes ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)', gap: 8 }}>
                     {sizesToShow.map((s) => (
-                      <button 
-                        key={s.label} 
-                        style={{ ...btnStyle, padding: '14px 10px', fontSize: 15 }} 
-                        onClick={() => addIncisione(s)}
-                      >
-                        {s.label}
-                      </button>
+                      <button key={s.label} style={{ ...btnStyle, padding: '14px 10px', fontSize: 15 }} onClick={() => addIncisione(s)}>{s.label}</button>
                     ))}
                   </div>
                 </div>
