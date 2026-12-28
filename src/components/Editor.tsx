@@ -440,11 +440,15 @@ export default function Editor() {
   const [userProposte, setUserProposte] = useState<Proposta[]>([]);
   const [showSaveProposta, setShowSaveProposta] = useState(false);
   const [propostaName, setPropostaName] = useState('');
+  const [showLegend, setShowLegend] = useState(true);
+  const [showModel3D, setShowModel3D] = useState(true);
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const availableWidth = tombType === 'terra' ? (window.innerWidth - 500) : (window.innerWidth - 280);
-  const availableHeight = window.innerHeight - 200;
+  const legendWidth = showLegend ? 100 : 0;
+  const model3DWidth = (tombType === 'terra' && showModel3D) ? 280 : 0;
+  const availableWidth = window.innerWidth - 60 - legendWidth - model3DWidth;
+  const availableHeight = window.innerHeight - 160;
   const scale = Math.min(
     availableWidth / (dimensions?.width || 80),
     availableHeight / (dimensions?.height || 70)
@@ -1024,24 +1028,46 @@ export default function Editor() {
       )}
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        <div style={{ width: 180, background: 'white', borderRight: '1px solid #eee', padding: 12, overflowY: 'auto', flexShrink: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#666', marginBottom: 8 }}>Legenda</div>
-          {legendItems.length === 0 ? (
-            <div style={{ fontSize: 11, color: '#999' }}>Nessun elemento</div>
-          ) : (
-            legendItems.map((item) => (
-              <div key={item.id} style={{ fontSize: 11, padding: '4px 0', borderBottom: '1px solid #f0f0f0' }}>
-                <strong>{item.accessoryName}</strong>
-                <div style={{ color: '#888' }}>{item.sizeLabel}</div>
-              </div>
-            ))
-          )}
-        </div>
+        {showLegend && (
+          <div style={{ width: 100, background: 'white', borderRight: '1px solid #eee', padding: 6, overflowY: 'auto', flexShrink: 0, fontSize: 9 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <span style={{ fontWeight: 600, color: '#666' }}>Legenda</span>
+              <button style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 12 }} onClick={() => setShowLegend(false)}>✕</button>
+            </div>
+            {legendItems.length === 0 ? (
+              <div style={{ color: '#999' }}>Nessuno</div>
+            ) : (
+              legendItems.map((item) => (
+                <div key={item.id} style={{ padding: '2px 0', borderBottom: '1px solid #f0f0f0' }}>
+                  <strong>{item.accessoryName}</strong>
+                  <div style={{ color: '#888' }}>{item.sizeLabel}</div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+        {!showLegend && (
+          <button style={{ position: 'absolute', left: 4, top: 100, zIndex: 10, padding: '4px 8px', fontSize: 10, border: '1px solid #ddd', borderRadius: 4, background: 'white', cursor: 'pointer' }} onClick={() => setShowLegend(true)}>☰</button>
+        )}
 
         <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
           {tombType === 'terra' && modelImage ? (
-            <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
-              <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
+            <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
+              {showModel3D && (
+                <div style={{ position: 'relative' }}>
+                  <button 
+                    style={{ position: 'absolute', top: -8, right: -8, zIndex: 10, width: 24, height: 24, borderRadius: '50%', border: '1px solid #ddd', background: 'white', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }} 
+                    onClick={() => setShowModel3D(false)}
+                  >✕</button>
+                  <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
+                </div>
+              )}
+              {!showModel3D && (
+                <button 
+                  style={{ position: 'absolute', left: showLegend ? 110 : 10, top: 100, zIndex: 10, padding: '6px 10px', fontSize: 11, border: '1px solid #ddd', borderRadius: 4, background: 'white', cursor: 'pointer' }} 
+                  onClick={() => setShowModel3D(true)}
+                >3D</button>
+              )}
               <div style={{ position: 'relative' }}>
                 {profiloImage && (
                   <img 
