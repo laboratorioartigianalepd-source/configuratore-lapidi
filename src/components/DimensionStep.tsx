@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useConfiguratorStore } from '../store/useConfiguratorStore';
 
 const MODELLI = [
-  { id: 'MOD.01', name: 'Modello 01', image: '/modelli/mod01-3d.jpg' },
-  { id: 'MOD.02', name: 'Modello 02', image: '/modelli/mod02-3d.jpg' },
-  { id: 'MOD.03', name: 'Modello 03', image: '/modelli/mod03-3d.jpg' },
+  { id: 'MOD.01', name: 'Modello 01', image3d: '/modelli/mod01-3d.jpg', profilo: '/modelli/mod01-profilo.png' },
+  { id: 'MOD.02', name: 'Modello 02', image3d: '/modelli/mod02-3d.jpg', profilo: '/modelli/mod02-profilo.png' },
+  { id: 'MOD.03', name: 'Modello 03', image3d: '/modelli/mod03-3d.jpg', profilo: '/modelli/mod03-profilo.png' },
 ];
 
 const MISURE_TERRA = [
@@ -21,7 +21,7 @@ export default function DimensionStep() {
   const [numeroDefunti, setNumeroDefunti] = useState(1);
   const [borchie, setBorchie] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
-  const [step, setLocalStep] = useState<'model' | 'size' | 'data'>(tombType === 'terra' ? 'model' : 'data');
+  const [localStep, setLocalStep] = useState<'model' | 'size' | 'data'>(tombType === 'terra' ? 'model' : 'data');
 
   const confirm = () => {
     setProjectInfo({ nomeDefunto, numeroDefunti, borchie });
@@ -45,7 +45,7 @@ export default function DimensionStep() {
     <div style={{ minHeight: '100vh', background: '#f5f5f5', padding: 40 }}>
       <img src="/logo.png" alt="Logo" style={{ height: 70, marginBottom: 24 }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
       
-      {tombType === 'terra' && step === 'model' && (
+      {tombType === 'terra' && localStep === 'model' && (
         <>
           <h2 style={{ marginBottom: 8 }}>Scegli il modello</h2>
           <p style={{ color: '#666', marginBottom: 32 }}>Seleziona il profilo della tomba</p>
@@ -54,7 +54,7 @@ export default function DimensionStep() {
               <div
                 key={mod.id}
                 style={{
-                  width: 280,
+                  width: 320,
                   background: 'white',
                   borderRadius: 16,
                   overflow: 'hidden',
@@ -64,10 +64,10 @@ export default function DimensionStep() {
                 }}
                 onClick={() => selectModel(mod.id)}
               >
-                <div style={{ height: 200, background: '#f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <img src={mod.image} alt={mod.name} style={{ maxHeight: 180, maxWidth: '90%', objectFit: 'contain' }} onError={(e) => { (e.target as HTMLImageElement).src = ''; (e.target as HTMLImageElement).alt = 'Anteprima non disponibile'; }} />
+                <div style={{ height: 220, background: '#f8f8f8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+                  <img src={mod.image3d} alt={mod.name} style={{ maxHeight: 200, maxWidth: '100%', objectFit: 'contain' }} />
                 </div>
-                <div style={{ padding: 16, textAlign: 'center', fontWeight: 600 }}>{mod.name}</div>
+                <div style={{ padding: 16, textAlign: 'center', fontWeight: 600, fontSize: 16 }}>{mod.name}</div>
               </div>
             ))}
           </div>
@@ -75,7 +75,7 @@ export default function DimensionStep() {
         </>
       )}
 
-      {tombType === 'terra' && step === 'size' && (
+      {tombType === 'terra' && localStep === 'size' && (
         <>
           <h2 style={{ marginBottom: 8 }}>Scegli le misure</h2>
           <p style={{ color: '#666', marginBottom: 32 }}>Seleziona le dimensioni della lapide</p>
@@ -103,7 +103,7 @@ export default function DimensionStep() {
         </>
       )}
 
-      {step === 'data' && (
+      {localStep === 'data' && (
         <>
           <h2 style={{ marginBottom: 8 }}>{tombType === 'terra' ? 'Tomba a terra' : 'Lastra / Lapide a parete'}</h2>
           <p style={{ color: '#666', marginBottom: 32 }}>Inserisci i dati</p>

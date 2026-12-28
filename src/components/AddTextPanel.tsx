@@ -124,12 +124,8 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
     onClose();
   };
 
-  const addSpecialChar = (char: string, target: 'nome' | 'date') => {
-    if (target === 'nome') {
-      setNome((prev: string) => prev + char);
-    } else {
-      setDate((prev: string) => prev + char);
-    }
+  const addSpecialCharToDate = (char: string) => {
+    setDate((prev: string) => prev + char);
   };
 
   const fontFaces = FONTS.map(
@@ -184,7 +180,7 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
               fontFamily: selectedFont.family,
               color: color,
             }}>
-              <div style={{ fontSize: 48, lineHeight: 1.2 }}>{nome || 'Nome'}</div>
+              <div style={{ fontSize: 48, lineHeight: 1.2 }}>{nome || (date ? '' : 'Nome')}</div>
               {date && <div style={{ fontSize: 48 * dateScale, lineHeight: 1.2, marginTop: 4 }}>{date}</div>}
             </div>
 
@@ -197,7 +193,7 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
                 <textarea
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Nome Cognome"
+                  placeholder="Nome Cognome (opzionale)"
                   style={{ ...input, fontSize: 16, minHeight: 60, marginBottom: 0 }}
                   rows={2}
                 />
@@ -238,11 +234,11 @@ export default function AddTextPanel({ onClose, editObject }: Props) {
             </div>
 
             <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: '#888' }}>Caratteri:</span>
+              <span style={{ fontSize: 12, color: '#888' }}>Caratteri (solo date):</span>
               {SPECIAL_CHARS.map((c) => (
                 <button
                   key={c}
-                  onClick={() => addSpecialChar(c, 'nome')}
+                  onClick={() => addSpecialCharToDate(c)}
                   style={{
                     width: 28,
                     height: 28,

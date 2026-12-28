@@ -9,7 +9,6 @@ interface Subtype {
   name: string;
   image?: string;
   imageUrl?: string;
-  innerRatio?: number;
   items?: { id: string; name: string; imageUrl: string }[];
 }
 
@@ -32,6 +31,16 @@ interface Proposta {
   objects: any[];
   isUserSaved?: boolean;
 }
+
+const cleanObject = (obj: any) => {
+  const cleaned: any = {};
+  Object.entries(obj).forEach(([key, value]) => {
+    if (value !== undefined) {
+      cleaned[key] = value;
+    }
+  });
+  return cleaned;
+};
 
 const PROPOSTE_PREDEFINITE: Proposta[] = [
   {
@@ -175,28 +184,28 @@ const INCISIONI_CATEGORIES: Category[] = [
     name: 'Foto scavo',
     image: '/accessori/cat-fotoscavo.jpg',
     subtypes: [
-      { id: 'INCA1', name: 'INCA1', imageUrl: '/accessori/inca/INCA1.png', innerRatio: 0.98 },
-      { id: 'INCA2', name: 'INCA2', imageUrl: '/accessori/inca/INCA2.png', innerRatio: 0.75 },
-      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png', innerRatio: 0.95 },
-      { id: 'INCA4', name: 'INCA4', imageUrl: '/accessori/inca/INCA4.png', innerRatio: 0.80 },
-      { id: 'INCA5', name: 'INCA5', imageUrl: '/accessori/inca/INCA5.png', innerRatio: 0.78 },
-      { id: 'INCA6', name: 'INCA6', imageUrl: '/accessori/inca/INCA6.png', innerRatio: 0.70 },
-      { id: 'INCA7', name: 'INCA7', imageUrl: '/accessori/inca/INCA7.png', innerRatio: 0.65 },
-      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png', innerRatio: 0.68 },
-      { id: 'INCA9', name: 'INCA9', imageUrl: '/accessori/inca/INCA9.png', innerRatio: 0.72 },
-      { id: 'INCA10', name: 'INCA10', imageUrl: '/accessori/inca/INCA10.png', innerRatio: 0.70 },
-      { id: 'INCA11', name: 'INCA11', imageUrl: '/accessori/inca/INCA11.png', innerRatio: 0.75 },
-      { id: 'INCA12', name: 'INCA12', imageUrl: '/accessori/inca/INCA12.png', innerRatio: 0.80 },
-      { id: 'INCA13', name: 'INCA13', imageUrl: '/accessori/inca/INCA13.png', innerRatio: 0.72 },
-      { id: 'INCA14', name: 'INCA14', imageUrl: '/accessori/inca/INCA14.png', innerRatio: 0.78 },
-      { id: 'INCA15', name: 'INCA15', imageUrl: '/accessori/inca/INCA15.png', innerRatio: 0.75 },
-      { id: 'INCA16', name: 'INCA16', imageUrl: '/accessori/inca/INCA16.png', innerRatio: 0.60 },
-      { id: 'INCA17', name: 'INCA17', imageUrl: '/accessori/inca/INCA17.png', innerRatio: 0.70 },
-      { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png', innerRatio: 0.75 },
-      { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png', innerRatio: 0.65 },
-      { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png', innerRatio: 0.80 },
-      { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png', innerRatio: 0.70 },
-      { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png', innerRatio: 0.65 },
+      { id: 'INCA1', name: 'INCA1', imageUrl: '/accessori/inca/INCA1.png' },
+      { id: 'INCA2', name: 'INCA2', imageUrl: '/accessori/inca/INCA2.png' },
+      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png' },
+      { id: 'INCA4', name: 'INCA4', imageUrl: '/accessori/inca/INCA4.png' },
+      { id: 'INCA5', name: 'INCA5', imageUrl: '/accessori/inca/INCA5.png' },
+      { id: 'INCA6', name: 'INCA6', imageUrl: '/accessori/inca/INCA6.png' },
+      { id: 'INCA7', name: 'INCA7', imageUrl: '/accessori/inca/INCA7.png' },
+      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png' },
+      { id: 'INCA9', name: 'INCA9', imageUrl: '/accessori/inca/INCA9.png' },
+      { id: 'INCA10', name: 'INCA10', imageUrl: '/accessori/inca/INCA10.png' },
+      { id: 'INCA11', name: 'INCA11', imageUrl: '/accessori/inca/INCA11.png' },
+      { id: 'INCA12', name: 'INCA12', imageUrl: '/accessori/inca/INCA12.png' },
+      { id: 'INCA13', name: 'INCA13', imageUrl: '/accessori/inca/INCA13.png' },
+      { id: 'INCA14', name: 'INCA14', imageUrl: '/accessori/inca/INCA14.png' },
+      { id: 'INCA15', name: 'INCA15', imageUrl: '/accessori/inca/INCA15.png' },
+      { id: 'INCA16', name: 'INCA16', imageUrl: '/accessori/inca/INCA16.png' },
+      { id: 'INCA17', name: 'INCA17', imageUrl: '/accessori/inca/INCA17.png' },
+      { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png' },
+      { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png' },
+      { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png' },
+      { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png' },
+      { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png' },
     ],
   },
   {
@@ -472,21 +481,23 @@ export default function Editor() {
     const user = auth.currentUser;
     if (!user) return;
     try {
+      const cleanedObjects = objects.map(({ id, ...rest }) => cleanObject(rest));
       await addDoc(collection(db, 'composizioni'), {
         userId: user.uid,
         userEmail: user.email,
         nomeDefunto: projectInfo?.nomeDefunto || 'Senza nome',
-        dimensions,
-        material,
-        objects,
+        dimensions: cleanObject(dimensions || {}),
+        material: material ? cleanObject(material) : null,
+        objects: cleanedObjects,
         totalPrice,
-        tombType,
-        tombModel,
+        tombType: tombType || null,
+        tombModel: tombModel || null,
         createdAt: serverTimestamp(),
       });
       alert('Salvato');
     } catch (error) {
       console.error(error);
+      alert('Errore nel salvataggio');
     }
   };
 
@@ -494,12 +505,13 @@ export default function Editor() {
     const user = auth.currentUser;
     if (!user || !propostaName.trim()) return;
     try {
+      const cleanedObjects = objects.map(({ id, ...rest }) => cleanObject(rest));
       await addDoc(collection(db, 'proposte'), {
         userId: user.uid,
         name: propostaName.trim(),
         width: dimensions?.width || 75,
         height: dimensions?.height || 65,
-        objects: objects.map(({ id, ...rest }) => rest),
+        objects: cleanedObjects,
         createdAt: serverTimestamp(),
       });
       alert('Proposta salvata');
@@ -520,7 +532,6 @@ export default function Editor() {
         const newObj = { ...obj, id: crypto.randomUUID() };
         if (obj.type === 'image' && obj.fixedHeightPx === 0) {
           newObj.fixedHeightPx = 15 * scale;
-          newObj.fixedWidthPx = 12 * scale;
         }
         addObject(newObj);
       });
@@ -719,21 +730,18 @@ export default function Editor() {
     const item = selectedItem || selectedSubtype;
     if (!item) return;
     const heightCm = size ? size.h : 15;
-    const widthCm = size?.w || heightCm * 0.7;
-    const ratio = (item as any).innerRatio || 1;
-    const adjustedHeight = heightCm / ratio;
-    const adjustedWidth = widthCm / ratio;
     const imageUrl = (item as any).imageUrl || (item as any).image;
     const sizeLabel = size ? size.label : '';
     const finalScaleX = selectedCategory?.advancedControls ? (flipX * scaleXPercent / 100) : flipX;
+    const isInca = item.name.startsWith('INCA');
 
     if (editingImage) {
       updateObject(editingImage.id, {
         color: selectedCategory?.noColor ? undefined : (selectedColor === 'natural' ? undefined : selectedColor),
         scaleX: finalScaleX,
         rotation,
-        fixedHeightPx: adjustedHeight * scale,
-        fixedWidthPx: adjustedWidth * scale,
+        fixedHeightPx: heightCm * scale,
+        fixedWidthPx: isInca ? undefined : (size?.w ? size.w * scale : undefined),
         sizeLabel,
         scaleXPercent: selectedCategory?.advancedControls ? scaleXPercent : undefined,
       });
@@ -745,8 +753,8 @@ export default function Editor() {
         imageUrl,
         x: 5,
         y: 5,
-        fixedHeightPx: adjustedHeight * scale,
-        fixedWidthPx: adjustedWidth * scale,
+        fixedHeightPx: heightCm * scale,
+        fixedWidthPx: isInca ? undefined : (size?.w ? size.w * scale : undefined),
         lockedSize: !!size,
         accessoryName: item.name,
         scaleX: finalScaleX,
@@ -830,7 +838,9 @@ export default function Editor() {
   const showAdvancedControls = selectedCategory?.advancedControls;
   const isFlorale = selectedCategory?.id?.startsWith('floreale');
 
-  const modelImage = tombModel ? `/modelli/${tombModel.toLowerCase().replace('.', '')}-3d.jpg` : '';
+  const modelKey = tombModel ? tombModel.toLowerCase().replace('.', '') : '';
+  const modelImage = modelKey ? `/modelli/${modelKey}-3d.jpg` : '';
+  const profiloImage = modelKey ? `/modelli/${modelKey}-profilo.png` : '';
 
   const canvasContent = (
     <div style={{ position: 'relative' }}>
@@ -862,10 +872,11 @@ export default function Editor() {
           position: 'relative',
           width: widthPx,
           height: heightPx,
-          background: material?.color || '#f0ece7',
-          border: '1px solid #ddd',
-          boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+          background: tombType === 'terra' ? 'transparent' : (material?.color || '#f0ece7'),
+          border: tombType === 'terra' ? 'none' : '1px solid #ddd',
+          boxShadow: tombType === 'terra' ? 'none' : '0 8px 30px rgba(0,0,0,0.12)',
           touchAction: 'none',
+          zIndex: 1,
         }}
         onClick={() => setSelectedId(null)}
       >
@@ -898,7 +909,7 @@ export default function Editor() {
                 onPointerDown={(e) => handlePointerDown(e, obj.id)}
                 onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
               >
-                <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome || obj.text}</div>
+                {obj.nome && <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome}</div>}
                 {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, whiteSpace: 'pre-line' }}>{obj.date}</div>}
                 {isSelected && (
                   <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
@@ -910,17 +921,18 @@ export default function Editor() {
             );
           }
           if (obj.type === 'image' && obj.imageUrl) {
-            const imgWidth = obj.fixedWidthPx || 100;
             const imgHeight = obj.fixedHeightPx || 100;
+            const imgWidth = obj.fixedWidthPx;
+            const isInca = obj.accessoryName?.startsWith('INCA');
             return (
-              <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale, width: imgWidth, height: imgHeight }}>
+              <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale, height: imgHeight, width: imgWidth || 'auto' }}>
                 <ColoredImage
                   src={obj.imageUrl}
                   color={obj.color}
                   style={{
                     height: '100%',
-                    width: '100%',
-                    objectFit: 'fill',
+                    width: imgWidth ? '100%' : 'auto',
+                    objectFit: isInca ? 'contain' : 'fill',
                     cursor: 'move',
                     userSelect: 'none',
                     outline: isSelected ? '2px solid #2196f3' : 'none',
@@ -1030,7 +1042,25 @@ export default function Editor() {
           {tombType === 'terra' && modelImage ? (
             <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
               <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
-              {canvasContent}
+              <div style={{ position: 'relative' }}>
+                {profiloImage && (
+                  <img 
+                    src={profiloImage} 
+                    alt="Profilo" 
+                    style={{ 
+                      position: 'absolute', 
+                      top: 0, 
+                      left: 0, 
+                      width: widthPx, 
+                      height: heightPx, 
+                      objectFit: 'contain', 
+                      zIndex: 0, 
+                      pointerEvents: 'none' 
+                    }} 
+                  />
+                )}
+                {canvasContent}
+              </div>
             </div>
           ) : (
             canvasContent
