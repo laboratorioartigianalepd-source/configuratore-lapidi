@@ -1,4 +1,5 @@
-import { useConfiguratorStore, Material } from '../store/useConfiguratorStore';
+import { useConfiguratorStore } from '../store/useConfiguratorStore';
+import type { Material } from '../store/useConfiguratorStore';
 
 const MATERIALS: Material[] = [
   { id: 'carrara', name: 'Marmo Carrara', color: '#f5f5f0', pricePerM2: 0 },
