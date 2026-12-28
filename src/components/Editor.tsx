@@ -223,10 +223,10 @@ const INCISIONI_CATEGORIES: Category[] = [
     name: 'Immagini sacre',
     image: '/accessori/cat-sacre.jpg',
     subtypes: [
-      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `MAD.${String(i + 1).padStart(2, '0')}`, name: `MAD.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/madonne/MAD.${String(i + 1).padStart(2, '0')}.png` })) },
-      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `CRI.${String(i + 1).padStart(2, '0')}`, name: `CRI.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/cristi/CRI.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'madonne', name: 'Madonne', image: '/accessori/sub-madonne.jpg', items: Array.from({ length: 20 }, (_, i) => ({ id: `MAD.${String(i + 1).padStart(2, '0')}`, name: `MAD.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/madonne/MAD.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'cristi', name: 'Cristi', image: '/accessori/sub-cristi.jpg', items: Array.from({ length: 20 }, (_, i) => ({ id: `CRI.${String(i + 1).padStart(2, '0')}`, name: `CRI.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/cristi/CRI.${String(i + 1).padStart(2, '0')}.png` })) },
       { id: 'angeli', name: 'Angeli', image: '/accessori/sub-angeli.jpg', items: Array.from({ length: 6 }, (_, i) => ({ id: `ANG.${String(i + 1).padStart(2, '0')}`, name: `ANG.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/angeli/ANG.${String(i + 1).padStart(2, '0')}.png` })) },
-      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg', items: Array.from({ length: 10 }, (_, i) => ({ id: `SAN.${String(i + 1).padStart(2, '0')}`, name: `SAN.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/santi/SAN.${String(i + 1).padStart(2, '0')}.png` })) },
+      { id: 'santi', name: 'Santi', image: '/accessori/sub-santi.jpg', items: Array.from({ length: 20 }, (_, i) => ({ id: `SAN.${String(i + 1).padStart(2, '0')}`, name: `SAN.${String(i + 1).padStart(2, '0')}`, imageUrl: `/accessori/sacre/santi/SAN.${String(i + 1).padStart(2, '0')}.png` })) },
     ],
   },
   {
@@ -346,7 +346,7 @@ const shouldShowCrosshair = (name?: string) => {
 
 const isIncasso = (name?: string) => name?.startsWith('INCA');
 
-const engravedShadow = '1px 1px 0 rgba(255,255,255,0.4), -1px -1px 0 rgba(0,0,0,0.3), 2px 2px 4px rgba(0,0,0,0.15)';
+const engravedShadow = '2px 2px 0 rgba(255,255,255,0.6), -2px -2px 0 rgba(0,0,0,0.5), 3px 3px 6px rgba(0,0,0,0.3), -1px 1px 2px rgba(0,0,0,0.2)';
 
 function applyMask(imageSrc: string, shape: 'rect' | 'oval', w: number, h: number, offsetX = 0, offsetY = 0, zoom = 1): Promise<string> {
   return new Promise((resolve) => {
@@ -455,6 +455,12 @@ export default function Editor() {
     availableWidth / (dimensions?.width || 80),
     availableHeight / (dimensions?.height || 70)
   );
+
+  useEffect(() => {
+    const preventContextMenu = (e: MouseEvent) => e.preventDefault();
+    document.addEventListener('contextmenu', preventContextMenu);
+    return () => document.removeEventListener('contextmenu', preventContextMenu);
+  }, []);
 
   useEffect(() => {
     if (fotoFile && selectedFotoSize) {
@@ -956,6 +962,7 @@ export default function Editor() {
                     outline: isSelected ? '2px solid #2196f3' : 'none',
                     transform: `scaleX(${obj.scaleX || 1}) rotate(${obj.rotation || 0}deg)`,
                     touchAction: 'none',
+                    background: 'transparent',
                   }}
                   onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
                   onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
@@ -1095,7 +1102,8 @@ export default function Editor() {
                       height: heightPx, 
                       objectFit: 'contain', 
                       zIndex: 0, 
-                      pointerEvents: 'none' 
+                      pointerEvents: 'none',
+                      background: 'transparent',
                     }} 
                   />
                 )}
@@ -1150,6 +1158,7 @@ export default function Editor() {
                       maxWidth: '100%', 
                       objectFit: 'contain',
                       borderRadius: selectedFotoSize?.shape === 'oval' ? '50%' : 8,
+                      background: 'transparent',
                     }} 
                   />
                 )}
@@ -1238,7 +1247,7 @@ export default function Editor() {
             )}
             {accessoriStep === 'items' && selectedAccessoriSub && (
               <div style={{ textAlign: 'center' }}>
-                <img src={selectedAccessoriSub.image} alt={selectedAccessoriSub.name} style={{ height: 150, objectFit: 'contain', marginBottom: 16 }} />
+                <img src={selectedAccessoriSub.image} alt={selectedAccessoriSub.name} style={{ height: 150, objectFit: 'contain', marginBottom: 16, background: 'transparent' }} />
                 <p style={{ fontWeight: 600 }}>{selectedAccessoriSub.name}</p>
                 <p style={{ fontSize: 13, color: '#888' }}>Altezza: {selectedAccessoriSub.heightCm} cm</p>
                 <button style={{ ...btnStyle, background: '#333', color: 'white', border: 'none', marginTop: 12 }} onClick={() => { addObject({ id: crypto.randomUUID(), type: 'image', imageUrl: selectedAccessoriSub.image, x: 5, y: 5, fixedHeightPx: selectedAccessoriSub.heightCm * scale, lockedSize: true, accessoryName: selectedAccessoriSub.name, scaleX: 1, rotation: 0 }); closeAccessories(); }}>Aggiungi alla lastra</button>
@@ -1269,7 +1278,7 @@ export default function Editor() {
               <div style={{ display: 'grid', gridTemplateColumns: selectedCategory.id === 'sacre' ? 'repeat(4, 1fr)' : 'repeat(5, 1fr)', gap: 16 }}>
                 {selectedCategory.subtypes.map((sub) => (
                   <div key={sub.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', backgroundImage: sub.image ? `url(${sub.image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedSubtype(sub); setIncisioniStep(sub.items ? 'items' : 'size'); }}>
-                    {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />}
+                    {sub.imageUrl && <img src={sub.imageUrl} alt={sub.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6, background: 'transparent' }} />}
                     <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{sub.name}</div>
                   </div>
                 ))}
@@ -1279,7 +1288,7 @@ export default function Editor() {
               <div style={{ display: 'grid', gridTemplateColumns: isFlorale ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)', gap: isFlorale ? 32 : 16 }}>
                 {selectedSubtype.items.map((item) => (
                   <div key={item.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', background: 'white', minHeight: isFlorale ? 380 : 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: isFlorale ? 20 : 10 }} onClick={() => { setSelectedItem(item); setIncisioniStep('size'); }}>
-                    <img src={item.imageUrl} alt={item.name} style={{ height: isFlorale ? 300 : 80, objectFit: 'contain', marginBottom: 12 }} />
+                    <img src={item.imageUrl} alt={item.name} style={{ height: isFlorale ? 300 : 80, objectFit: 'contain', marginBottom: 12, background: 'transparent' }} />
                     <div style={{ background: 'rgba(255,255,255,0.9)', padding: '8px 14px', borderRadius: 4, fontWeight: 600, fontSize: 14 }}>{item.name}</div>
                   </div>
                 ))}
@@ -1288,7 +1297,7 @@ export default function Editor() {
             {incisioniStep === 'size' && currentItem && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ background: 'rgba(255,255,255,0.85)', borderRadius: 12, padding: 24, textAlign: 'center', minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <ColoredImage src={(currentItem as any).imageUrl || (currentItem as any).image} color={showColorPicker ? selectedColor : 'natural'} style={{ maxHeight: 300, maxWidth: '100%', objectFit: 'contain', transform: `scaleX(${flipX * (showAdvancedControls ? scaleXPercent / 100 : 1)}) rotate(${rotation}deg)` }} />
+                  <ColoredImage src={(currentItem as any).imageUrl || (currentItem as any).image} color={showColorPicker ? selectedColor : 'natural'} style={{ maxHeight: 300, maxWidth: '100%', objectFit: 'contain', transform: `scaleX(${flipX * (showAdvancedControls ? scaleXPercent / 100 : 1)}) rotate(${rotation}deg)`, background: 'transparent' }} />
                 </div>
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                   <button style={{ ...btnStyle, padding: '10px 20px', background: 'rgba(255,255,255,0.9)' }} onClick={() => setFlipX(flipX === 1 ? -1 : 1)}>⇄ Specchia</button>
