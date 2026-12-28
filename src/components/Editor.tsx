@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useConfiguratorStore } from '../store/useConfiguratorStore';
 import AddTextPanel from './AddTextPanel';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, getDocs, query, where } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 
 interface Subtype {
@@ -23,14 +23,69 @@ interface Category {
   subtypes: Subtype[];
 }
 
+interface Proposta {
+  id: string;
+  name: string;
+  image?: string;
+  width: number;
+  height: number;
+  objects: any[];
+  isUserSaved?: boolean;
+}
+
+const PROPOSTE_PREDEFINITE: Proposta[] = [
+  {
+    id: 'prop1',
+    name: 'Classica semplice',
+    image: '/proposte/prop1.jpg',
+    width: 75,
+    height: 65,
+    objects: [
+      { type: 'text', nome: 'MARIO ROSSI', fontSizeCm: 3.5, x: 15, y: 25, color: '#333', fontFamily: 'serif', align: 'center' },
+      { type: 'text', nome: '1940 - 2024', fontSizeCm: 2, x: 25, y: 32, color: '#555', fontFamily: 'serif', align: 'center' },
+    ],
+  },
+  {
+    id: 'prop2',
+    name: 'Con croce',
+    image: '/proposte/prop2.jpg',
+    width: 75,
+    height: 65,
+    objects: [
+      { type: 'image', imageUrl: '/accessori/croci/CRO.01.png', accessoryName: 'CRO.01', x: 30, y: 5, fixedHeightPx: 0, fixedWidthPx: 0, scaleX: 1, rotation: 0 },
+      { type: 'text', nome: 'FAMIGLIA BIANCHI', fontSizeCm: 3, x: 15, y: 35, color: '#333', fontFamily: 'serif', align: 'center' },
+    ],
+  },
+  {
+    id: 'prop3',
+    name: 'Con foto',
+    image: '/proposte/prop3.jpg',
+    width: 75,
+    height: 65,
+    objects: [
+      { type: 'image', imageUrl: '/accessori/inca/INCA1.png', accessoryName: 'INCA1', sizeLabel: '9×12', x: 28, y: 5, fixedHeightPx: 0, fixedWidthPx: 0, scaleX: 1, rotation: 0 },
+      { type: 'text', nome: 'GIUSEPPE VERDI', fontSizeCm: 3, x: 15, y: 40, color: '#333', fontFamily: 'serif', align: 'center' },
+      { type: 'text', nome: '15.03.1935 - 22.11.2023', fontSizeCm: 1.8, x: 18, y: 46, color: '#555', fontFamily: 'serif', align: 'center' },
+    ],
+  },
+];
+
 const PREDEFINED_SIZES = [
-  { label: '7×9', w: 7, h: 9 },
-  { label: '8×10', w: 8, h: 10 },
-  { label: '9×12', w: 9, h: 12 },
-  { label: '10×15', w: 10, h: 15 },
-  { label: '11×15', w: 11, h: 15 },
-  { label: '13×18', w: 13, h: 18 },
-  { label: '18×24', w: 18, h: 24 },
+  { label: '6×8', w: 6, h: 8, shape: 'rect' },
+  { label: '7×9', w: 7, h: 9, shape: 'rect' },
+  { label: '8×10', w: 8, h: 10, shape: 'rect' },
+  { label: '9×12', w: 9, h: 12, shape: 'rect' },
+  { label: '10×15', w: 10, h: 15, shape: 'rect' },
+  { label: '11×15', w: 11, h: 15, shape: 'rect' },
+  { label: '13×18', w: 13, h: 18, shape: 'rect' },
+  { label: '18×24', w: 18, h: 24, shape: 'rect' },
+  { label: '6×8 ovale', w: 6, h: 8, shape: 'oval' },
+  { label: '7×9 ovale', w: 7, h: 9, shape: 'oval' },
+  { label: '8×10 ovale', w: 8, h: 10, shape: 'oval' },
+  { label: '9×12 ovale', w: 9, h: 12, shape: 'oval' },
+  { label: '11×15 ovale', w: 11, h: 15, shape: 'oval' },
+  { label: '13×18 ovale', w: 13, h: 18, shape: 'oval' },
+  { label: '18×24 ovale', w: 18, h: 24, shape: 'oval' },
 ];
 
 const HEIGHT_SIZES_STANDARD = [
@@ -93,15 +148,14 @@ const IMAGE_COLORS = [
   { name: 'Azzurro', color: '#29B6F6' },
 ];
 
-const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,35];
-const florBasso = [15,16,17,18,19,20,21,22,28,29,30,31,32,33,34];
+const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,24,25,27,35];
+const florBasso = [15,16,17,18,19,20,21,22,26,28,29,30,31,32,33,34];
 
 const generateFlorItems = (numbers: number[]) => {
   const items: { id: string; name: string; imageUrl: string }[] = [];
   numbers.forEach(n => {
     const base = `FLOR.${String(n).padStart(2,'0')}`;
     if (n === 1) {
-      items.push({ id: base, name: base, imageUrl: `/accessori/flor/${base}.png` });
       items.push({ id: `${base}-rosso`, name: 'FLOR.01 Rosso', imageUrl: `/accessori/flor/${base}-rosso.png` });
       items.push({ id: `${base}-rosa`, name: 'FLOR.01 Rosa', imageUrl: `/accessori/flor/${base}-rosa.png` });
       items.push({ id: `${base}-bianco`, name: 'FLOR.01 Bianco', imageUrl: `/accessori/flor/${base}-bianco.png` });
@@ -121,28 +175,28 @@ const INCISIONI_CATEGORIES: Category[] = [
     name: 'Foto scavo',
     image: '/accessori/cat-fotoscavo.jpg',
     subtypes: [
-      { id: 'INCA1', name: 'INCA1', imageUrl: '/accessori/inca/INCA1.png', innerRatio: 0.92 },
+      { id: 'INCA1', name: 'INCA1', imageUrl: '/accessori/inca/INCA1.png', innerRatio: 0.98 },
       { id: 'INCA2', name: 'INCA2', imageUrl: '/accessori/inca/INCA2.png', innerRatio: 0.75 },
-      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png', innerRatio: 1.0 },
-      { id: 'INCA4', name: 'INCA4', imageUrl: '/accessori/inca/INCA4.png', innerRatio: 0.70 },
-      { id: 'INCA5', name: 'INCA5', imageUrl: '/accessori/inca/INCA5.png', innerRatio: 0.70 },
-      { id: 'INCA6', name: 'INCA6', imageUrl: '/accessori/inca/INCA6.png', innerRatio: 0.72 },
+      { id: 'INCA3', name: 'INCA3', imageUrl: '/accessori/inca/INCA3.png', innerRatio: 0.95 },
+      { id: 'INCA4', name: 'INCA4', imageUrl: '/accessori/inca/INCA4.png', innerRatio: 0.80 },
+      { id: 'INCA5', name: 'INCA5', imageUrl: '/accessori/inca/INCA5.png', innerRatio: 0.78 },
+      { id: 'INCA6', name: 'INCA6', imageUrl: '/accessori/inca/INCA6.png', innerRatio: 0.70 },
       { id: 'INCA7', name: 'INCA7', imageUrl: '/accessori/inca/INCA7.png', innerRatio: 0.65 },
-      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png', innerRatio: 0.52 },
-      { id: 'INCA9', name: 'INCA9', imageUrl: '/accessori/inca/INCA9.png', innerRatio: 0.75 },
+      { id: 'INCA8', name: 'INCA8', imageUrl: '/accessori/inca/INCA8.png', innerRatio: 0.68 },
+      { id: 'INCA9', name: 'INCA9', imageUrl: '/accessori/inca/INCA9.png', innerRatio: 0.72 },
       { id: 'INCA10', name: 'INCA10', imageUrl: '/accessori/inca/INCA10.png', innerRatio: 0.70 },
       { id: 'INCA11', name: 'INCA11', imageUrl: '/accessori/inca/INCA11.png', innerRatio: 0.75 },
-      { id: 'INCA12', name: 'INCA12', imageUrl: '/accessori/inca/INCA12.png', innerRatio: 0.72 },
+      { id: 'INCA12', name: 'INCA12', imageUrl: '/accessori/inca/INCA12.png', innerRatio: 0.80 },
       { id: 'INCA13', name: 'INCA13', imageUrl: '/accessori/inca/INCA13.png', innerRatio: 0.72 },
-      { id: 'INCA14', name: 'INCA14', imageUrl: '/accessori/inca/INCA14.png', innerRatio: 0.72 },
-      { id: 'INCA15', name: 'INCA15', imageUrl: '/accessori/inca/INCA15.png', innerRatio: 0.55 },
-      { id: 'INCA16', name: 'INCA16', imageUrl: '/accessori/inca/INCA16.png', innerRatio: 0.70 },
-      { id: 'INCA17', name: 'INCA17', imageUrl: '/accessori/inca/INCA17.png', innerRatio: 0.65 },
-      { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png', innerRatio: 0.50 },
-      { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png', innerRatio: 0.55 },
-      { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png', innerRatio: 0.70 },
-      { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png', innerRatio: 0.65 },
-      { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png', innerRatio: 0.60 },
+      { id: 'INCA14', name: 'INCA14', imageUrl: '/accessori/inca/INCA14.png', innerRatio: 0.78 },
+      { id: 'INCA15', name: 'INCA15', imageUrl: '/accessori/inca/INCA15.png', innerRatio: 0.75 },
+      { id: 'INCA16', name: 'INCA16', imageUrl: '/accessori/inca/INCA16.png', innerRatio: 0.60 },
+      { id: 'INCA17', name: 'INCA17', imageUrl: '/accessori/inca/INCA17.png', innerRatio: 0.70 },
+      { id: 'INCA18', name: 'INCA18', imageUrl: '/accessori/inca/INCA18.png', innerRatio: 0.75 },
+      { id: 'INCA19', name: 'INCA19', imageUrl: '/accessori/inca/INCA19.png', innerRatio: 0.65 },
+      { id: 'INCA20', name: 'INCA20', imageUrl: '/accessori/inca/INCA20.png', innerRatio: 0.80 },
+      { id: 'INCA21', name: 'INCA21', imageUrl: '/accessori/inca/INCA21.png', innerRatio: 0.70 },
+      { id: 'INCA22', name: 'INCA22', imageUrl: '/accessori/inca/INCA22.png', innerRatio: 0.65 },
     ],
   },
   {
@@ -277,8 +331,58 @@ const shouldShowCrosshair = (name?: string) => {
   return name.startsWith('INCA') || name.startsWith('CRO') || 
          name.startsWith('MAD') || name.startsWith('CRI') || 
          name.startsWith('ANG') || name.startsWith('SAN') ||
-         name.toLowerCase().includes('vaso') || name.toLowerCase().includes('lumino');
+         name.toLowerCase().includes('vaso') || name.toLowerCase().includes('lumino') ||
+         name === 'Fotoceramica';
 };
+
+const isIncasso = (name?: string) => name?.startsWith('INCA');
+
+function applyMask(imageSrc: string, shape: 'rect' | 'oval', w: number, h: number, offsetX = 0, offsetY = 0, zoom = 1): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const aspect = w / h;
+      const baseSize = 400;
+      if (aspect >= 1) {
+        canvas.width = baseSize;
+        canvas.height = baseSize / aspect;
+      } else {
+        canvas.height = baseSize;
+        canvas.width = baseSize * aspect;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(imageSrc);
+
+      ctx.beginPath();
+      if (shape === 'oval') {
+        ctx.ellipse(canvas.width / 2, canvas.height / 2, canvas.width / 2 - 2, canvas.height / 2 - 2, 0, 0, Math.PI * 2);
+      } else {
+        ctx.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 8);
+      }
+      ctx.closePath();
+      ctx.clip();
+
+      const imgAspect = img.width / img.height;
+      const canvasAspect = canvas.width / canvas.height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgAspect > canvasAspect) {
+        sw = img.height * canvasAspect;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / canvasAspect;
+        sy = (img.height - sh) / 2;
+      }
+      sw = sw / zoom;
+      sh = sh / zoom;
+      sx = sx - offsetX * img.width * 0.01 + (img.width - sw) / 2 * (zoom - 1);
+      sy = sy - offsetY * img.height * 0.01 + (img.height - sh) / 2 * (zoom - 1);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.src = imageSrc;
+  });
+}
 
 export default function Editor() {
   const {
@@ -292,6 +396,7 @@ export default function Editor() {
     addObject,
     updateObject,
     removeObject,
+    setDimensions,
     setStep,
   } = useConfiguratorStore();
 
@@ -304,6 +409,14 @@ export default function Editor() {
   const [showTemplates, setShowTemplates] = useState(false);
   const [showIncisioni, setShowIncisioni] = useState(false);
   const [showBorchie, setShowBorchie] = useState(false);
+  const [showFotoceramica, setShowFotoceramica] = useState(false);
+  const [fotoFile, setFotoFile] = useState<string | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+  const [selectedFotoSize, setSelectedFotoSize] = useState<typeof PREDEFINED_SIZES[0] | null>(null);
+  const [editingFoto, setEditingFoto] = useState<any>(null);
+  const [fotoOffsetX, setFotoOffsetX] = useState(0);
+  const [fotoOffsetY, setFotoOffsetY] = useState(0);
+  const [fotoZoom, setFotoZoom] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [incisioniStep, setIncisioniStep] = useState<'category' | 'subtype' | 'items' | 'size'>('category');
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
@@ -315,14 +428,45 @@ export default function Editor() {
   const [scaleXPercent, setScaleXPercent] = useState(100);
   const [editingImage, setEditingImage] = useState<any>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [userProposte, setUserProposte] = useState<Proposta[]>([]);
+  const [showSaveProposta, setShowSaveProposta] = useState(false);
+  const [propostaName, setPropostaName] = useState('');
   const canvasRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const availableWidth = tombType === 'terra' ? (window.innerWidth - 500) : (window.innerWidth - 120);
+  const availableWidth = tombType === 'terra' ? (window.innerWidth - 500) : (window.innerWidth - 280);
   const availableHeight = window.innerHeight - 200;
   const scale = Math.min(
     availableWidth / (dimensions?.width || 80),
     availableHeight / (dimensions?.height || 70)
   );
+
+  useEffect(() => {
+    if (fotoFile && selectedFotoSize) {
+      applyMask(fotoFile, selectedFotoSize.shape as 'rect' | 'oval', selectedFotoSize.w, selectedFotoSize.h, fotoOffsetX, fotoOffsetY, fotoZoom).then(setFotoPreview);
+    }
+  }, [fotoFile, selectedFotoSize, fotoOffsetX, fotoOffsetY, fotoZoom]);
+
+  useEffect(() => {
+    loadUserProposte();
+  }, []);
+
+  const loadUserProposte = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      const q = query(collection(db, 'proposte'), where('userId', '==', user.uid));
+      const snapshot = await getDocs(q);
+      const proposte = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        isUserSaved: true,
+      })) as Proposta[];
+      setUserProposte(proposte);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const saveToFirebase = async () => {
     const user = auth.currentUser;
@@ -344,6 +488,128 @@ export default function Editor() {
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const saveAsProposta = async () => {
+    const user = auth.currentUser;
+    if (!user || !propostaName.trim()) return;
+    try {
+      await addDoc(collection(db, 'proposte'), {
+        userId: user.uid,
+        name: propostaName.trim(),
+        width: dimensions?.width || 75,
+        height: dimensions?.height || 65,
+        objects: objects.map(({ id, ...rest }) => rest),
+        createdAt: serverTimestamp(),
+      });
+      alert('Proposta salvata');
+      setShowSaveProposta(false);
+      setPropostaName('');
+      loadUserProposte();
+    } catch (error) {
+      console.error(error);
+      alert('Errore nel salvataggio');
+    }
+  };
+
+  const loadProposta = (proposta: Proposta) => {
+    setDimensions({ width: proposta.width, height: proposta.height });
+    objects.forEach(obj => removeObject(obj.id));
+    setTimeout(() => {
+      proposta.objects.forEach((obj) => {
+        const newObj = { ...obj, id: crypto.randomUUID() };
+        if (obj.type === 'image' && obj.fixedHeightPx === 0) {
+          newObj.fixedHeightPx = 15 * scale;
+          newObj.fixedWidthPx = 12 * scale;
+        }
+        addObject(newObj);
+      });
+    }, 100);
+    setShowTemplates(false);
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFotoFile(reader.result as string);
+      setFotoPreview(reader.result as string);
+      setFotoOffsetX(0);
+      setFotoOffsetY(0);
+      setFotoZoom(1);
+      setShowFotoceramica(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const addFotoceramica = async (size: typeof PREDEFINED_SIZES[0]) => {
+    if (!fotoFile) return;
+    const masked = await applyMask(fotoFile, size.shape as 'rect' | 'oval', size.w, size.h, fotoOffsetX, fotoOffsetY, fotoZoom);
+    const heightPx = size.h * scale;
+    const widthPx = size.w * scale;
+    if (editingFoto) {
+      updateObject(editingFoto.id, {
+        imageUrl: masked,
+        fixedHeightPx: heightPx,
+        fixedWidthPx: widthPx,
+        sizeLabel: size.label,
+      });
+      setEditingFoto(null);
+    } else {
+      addObject({
+        id: crypto.randomUUID(),
+        type: 'image',
+        imageUrl: masked,
+        x: 5,
+        y: 5,
+        fixedHeightPx: heightPx,
+        fixedWidthPx: widthPx,
+        lockedSize: true,
+        accessoryName: 'Fotoceramica',
+        sizeLabel: size.label,
+        scaleX: 1,
+        rotation: 0,
+      });
+    }
+    setShowFotoceramica(false);
+    setFotoFile(null);
+    setFotoPreview(null);
+    setSelectedFotoSize(null);
+    setFotoOffsetX(0);
+    setFotoOffsetY(0);
+    setFotoZoom(1);
+  };
+
+  const handleResize = (e: React.PointerEvent, id: string, direction: 'right' | 'bottom') => {
+    e.stopPropagation();
+    e.preventDefault();
+    const obj = objects.find((o) => o.id === id);
+    if (!obj) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startWidth = obj.fixedWidthPx || 100;
+    const startHeight = obj.fixedHeightPx || 100;
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (direction === 'right') {
+        const newWidth = Math.max(20, startWidth + dx);
+        updateObject(id, { fixedWidthPx: newWidth });
+      } else if (direction === 'bottom') {
+        const newHeight = Math.max(20, startHeight + dy);
+        updateObject(id, { fixedHeightPx: newHeight });
+      }
+    };
+
+    const onPointerUp = () => {
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+    };
+
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
   };
 
   const handlePointerDown = (e: React.PointerEvent, id: string) => {
@@ -389,6 +655,11 @@ export default function Editor() {
     if (obj?.type === 'text') {
       setEditingText(obj);
       setShowAddText(true);
+    } else if (obj?.type === 'image' && obj.accessoryName === 'Fotoceramica') {
+      setEditingFoto(obj);
+      setFotoFile(obj.imageUrl || null);
+      setFotoPreview(obj.imageUrl || null);
+      setShowFotoceramica(true);
     } else if (obj?.type === 'image' && obj.accessoryName) {
       setEditingImage(obj);
       setSelectedColor(obj.color || 'natural');
@@ -448,8 +719,10 @@ export default function Editor() {
     const item = selectedItem || selectedSubtype;
     if (!item) return;
     const heightCm = size ? size.h : 15;
+    const widthCm = size?.w || heightCm * 0.7;
     const ratio = (item as any).innerRatio || 1;
     const adjustedHeight = heightCm / ratio;
+    const adjustedWidth = widthCm / ratio;
     const imageUrl = (item as any).imageUrl || (item as any).image;
     const sizeLabel = size ? size.label : '';
     const finalScaleX = selectedCategory?.advancedControls ? (flipX * scaleXPercent / 100) : flipX;
@@ -460,6 +733,7 @@ export default function Editor() {
         scaleX: finalScaleX,
         rotation,
         fixedHeightPx: adjustedHeight * scale,
+        fixedWidthPx: adjustedWidth * scale,
         sizeLabel,
         scaleXPercent: selectedCategory?.advancedControls ? scaleXPercent : undefined,
       });
@@ -472,6 +746,7 @@ export default function Editor() {
         x: 5,
         y: 5,
         fixedHeightPx: adjustedHeight * scale,
+        fixedWidthPx: adjustedWidth * scale,
         lockedSize: !!size,
         accessoryName: item.name,
         scaleX: finalScaleX,
@@ -524,8 +799,10 @@ export default function Editor() {
   const heightPx = dimensions.height * scale;
 
   const draggingObj = draggingId ? objects.find(o => o.id === draggingId) : null;
-  const crosshairX = draggingObj ? (draggingObj.x * scale + (draggingObj.fixedHeightPx || 100) / 2) : 0;
+  const crosshairX = draggingObj ? (draggingObj.x * scale + (draggingObj.fixedWidthPx || draggingObj.fixedHeightPx || 100) / 2) : 0;
   const crosshairY = draggingObj ? (draggingObj.y * scale + (draggingObj.fixedHeightPx || 100) / 2) : 0;
+
+  const legendItems = objects.filter(o => o.type === 'image' && o.accessoryName && o.sizeLabel);
 
   const btnStyle: React.CSSProperties = {
     padding: '8px 14px',
@@ -551,31 +828,32 @@ export default function Editor() {
   const currentItem = selectedItem || selectedSubtype;
   const showColorPicker = !selectedCategory?.noColor;
   const showAdvancedControls = selectedCategory?.advancedControls;
+  const isFlorale = selectedCategory?.id?.startsWith('floreale');
 
   const modelImage = tombModel ? `/modelli/${tombModel.toLowerCase().replace('.', '')}-3d.jpg` : '';
 
   const canvasContent = (
     <div style={{ position: 'relative' }}>
       <div style={{ position: 'absolute', top: -22, left: 0, width: widthPx, height: 18 }}>
-        {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
-          <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb' }} />
+        {Array.from({ length: Math.ceil(dimensions.width / 5) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', left: i * 5 * scale, width: 1, height: i % 2 === 0 ? 12 : 6, background: '#bbb' }} />
         ))}
         <div style={{ position: 'absolute', right: 0, fontSize: 11, color: '#888', top: 0 }}>{dimensions.width} cm</div>
       </div>
       <div style={{ position: 'absolute', bottom: -22, left: 0, width: widthPx, height: 18 }}>
-        {Array.from({ length: Math.ceil(dimensions.width / 10) + 1 }).map((_, i) => (
-          <div key={i} style={{ position: 'absolute', left: i * 10 * scale, width: 1, height: 10, background: '#bbb', bottom: 0 }} />
+        {Array.from({ length: Math.ceil(dimensions.width / 5) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', left: i * 5 * scale, width: 1, height: i % 2 === 0 ? 12 : 6, background: '#bbb', bottom: 0 }} />
         ))}
       </div>
       <div style={{ position: 'absolute', left: -22, top: 0, width: 18, height: heightPx }}>
-        {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
-          <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb' }} />
+        {Array.from({ length: Math.ceil(dimensions.height / 5) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', top: i * 5 * scale, height: 1, width: i % 2 === 0 ? 12 : 6, background: '#bbb' }} />
         ))}
         <div style={{ position: 'absolute', bottom: 0, left: -30, fontSize: 11, color: '#888', transform: 'rotate(-90deg)', transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>{dimensions.height} cm</div>
       </div>
       <div style={{ position: 'absolute', right: -22, top: 0, width: 18, height: heightPx }}>
-        {Array.from({ length: Math.ceil(dimensions.height / 10) + 1 }).map((_, i) => (
-          <div key={i} style={{ position: 'absolute', top: i * 10 * scale, height: 1, width: 10, background: '#bbb', right: 0 }} />
+        {Array.from({ length: Math.ceil(dimensions.height / 5) + 1 }).map((_, i) => (
+          <div key={i} style={{ position: 'absolute', top: i * 5 * scale, height: 1, width: i % 2 === 0 ? 12 : 6, background: '#bbb', right: 0 }} />
         ))}
       </div>
       <div
@@ -593,8 +871,8 @@ export default function Editor() {
       >
         {draggingId && draggingObj && (
           <>
-            <div style={{ position: 'absolute', left: crosshairX, top: 0, width: 1, height: heightPx, background: 'rgba(220, 50, 50, 0.6)', pointerEvents: 'none', zIndex: 50 }} />
-            <div style={{ position: 'absolute', left: 0, top: crosshairY, width: widthPx, height: 1, background: 'rgba(220, 50, 50, 0.6)', pointerEvents: 'none', zIndex: 50 }} />
+            <div style={{ position: 'absolute', left: crosshairX, top: 0, width: 1, height: heightPx, background: 'rgba(220, 50, 50, 0.7)', pointerEvents: 'none', zIndex: 50 }} />
+            <div style={{ position: 'absolute', left: 0, top: crosshairY, width: widthPx, height: 1, background: 'rgba(220, 50, 50, 0.7)', pointerEvents: 'none', zIndex: 50 }} />
           </>
         )}
         {objects.map((obj) => {
@@ -622,18 +900,27 @@ export default function Editor() {
               >
                 <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome || obj.text}</div>
                 {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, whiteSpace: 'pre-line' }}>{obj.date}</div>}
+                {isSelected && (
+                  <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); duplicateSelected(); }} title="Duplica">⧉</button>
+                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#fff5f5', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteSelected(); }} title="Elimina">🗑</button>
+                  </div>
+                )}
               </div>
             );
           }
           if (obj.type === 'image' && obj.imageUrl) {
+            const imgWidth = obj.fixedWidthPx || 100;
+            const imgHeight = obj.fixedHeightPx || 100;
             return (
-              <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale }}>
+              <div key={obj.id} style={{ position: 'absolute', left: obj.x * scale, top: obj.y * scale, width: imgWidth, height: imgHeight }}>
                 <ColoredImage
                   src={obj.imageUrl}
                   color={obj.color}
                   style={{
-                    height: obj.fixedHeightPx || 100,
-                    width: 'auto',
+                    height: '100%',
+                    width: '100%',
+                    objectFit: 'fill',
                     cursor: 'move',
                     userSelect: 'none',
                     outline: isSelected ? '2px solid #2196f3' : 'none',
@@ -643,16 +930,53 @@ export default function Editor() {
                   onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
                   onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
                 />
-                {obj.sizeLabel && (
-                  <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 11, color: '#555', background: 'rgba(255,255,255,0.85)', padding: '4px 8px', borderRadius: 4, fontWeight: 500, pointerEvents: 'none', textAlign: 'center', lineHeight: 1.3 }}>
+                {obj.sizeLabel && isIncasso(obj.accessoryName) && (
+                  <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 10, color: '#555', background: 'rgba(255,255,255,0.9)', padding: '3px 6px', borderRadius: 4, fontWeight: 500, pointerEvents: 'none', textAlign: 'center', lineHeight: 1.2 }}>
                     {obj.accessoryName}<br/>{obj.sizeLabel}
                   </div>
                 )}
                 {isSelected && (
-                  <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); duplicateSelected(); }} title="Duplica">⧉</button>
-                    <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#fff5f5', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteSelected(); }} title="Elimina">🗑</button>
-                  </div>
+                  <>
+                    <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+                      {obj.accessoryName === 'Fotoceramica' && (
+                        <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#e3f2fd', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); handleDoubleClick(e as any, obj.id); }} title="Regola">⚙</button>
+                      )}
+                      <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); duplicateSelected(); }} title="Duplica">⧉</button>
+                      <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#fff5f5', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteSelected(); }} title="Elimina">🗑</button>
+                    </div>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        right: -10,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: 16,
+                        height: 16,
+                        background: '#2196f3',
+                        border: '2px solid white',
+                        borderRadius: 4,
+                        cursor: 'ew-resize',
+                        zIndex: 101,
+                      }}
+                      onPointerDown={(e) => handleResize(e, obj.id, 'right')}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: -10,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        width: 16,
+                        height: 16,
+                        background: '#2196f3',
+                        border: '2px solid white',
+                        borderRadius: 4,
+                        cursor: 'ns-resize',
+                        zIndex: 101,
+                      }}
+                      onPointerDown={(e) => handleResize(e, obj.id, 'bottom')}
+                    />
+                  </>
                 )}
               </div>
             );
@@ -669,12 +993,15 @@ export default function Editor() {
         <button style={btnStyle} onClick={() => setStep('dimensions')}>← Indietro</button>
         <button style={btnStyle} onClick={() => { setEditingText(null); setShowAddText(true); }}>+ Testo</button>
         <button style={btnStyle} onClick={() => setShowAccessories(true)}>Accessori</button>
+        <button style={btnStyle} onClick={() => fileInputRef.current?.click()}>Fotoceramica</button>
         <button style={btnStyle} onClick={() => setShowTemplates(true)}>Proposte</button>
         <button style={btnStyle} onClick={() => setShowIncisioni(true)}>Incisioni</button>
         <button style={btnStyle} onClick={() => setShowBorchie(true)}>Borchie</button>
+        <button style={{ ...btnStyle, background: '#1565c0', color: 'white', border: 'none' }} onClick={() => setShowSaveProposta(true)}>Salva come proposta</button>
         <button style={{ ...btnStyle, background: '#2e7d32', color: 'white', border: 'none' }} onClick={saveToFirebase}>Salva</button>
         <div style={{ marginLeft: 'auto', fontWeight: 600 }}>€ {totalPrice.toFixed(2)}</div>
       </div>
+      <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileSelect} />
 
       {projectInfo && (
         <div style={{ padding: '6px 16px', fontSize: 13, color: '#666', background: 'white', borderBottom: '1px solid #eee' }}>
@@ -684,19 +1011,133 @@ export default function Editor() {
         </div>
       )}
 
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-        {tombType === 'terra' && modelImage ? (
-          <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
-            <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
-            {canvasContent}
-          </div>
-        ) : (
-          canvasContent
-        )}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <div style={{ width: 180, background: 'white', borderRight: '1px solid #eee', padding: 12, overflowY: 'auto', flexShrink: 0 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#666', marginBottom: 8 }}>Legenda</div>
+          {legendItems.length === 0 ? (
+            <div style={{ fontSize: 11, color: '#999' }}>Nessun elemento</div>
+          ) : (
+            legendItems.map((item) => (
+              <div key={item.id} style={{ fontSize: 11, padding: '4px 0', borderBottom: '1px solid #f0f0f0' }}>
+                <strong>{item.accessoryName}</strong>
+                <div style={{ color: '#888' }}>{item.sizeLabel}</div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+          {tombType === 'terra' && modelImage ? (
+            <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
+              <img src={modelImage} alt="Modello" style={{ height: heightPx * 0.85, objectFit: 'contain' }} />
+              {canvasContent}
+            </div>
+          ) : (
+            canvasContent
+          )}
+        </div>
       </div>
 
       {showAddText && (
         <AddTextPanel onClose={() => { setShowAddText(false); setEditingText(null); }} editObject={editingText} />
+      )}
+
+      {showSaveProposta && (
+        <div style={modalOverlay}>
+          <div style={{ ...modalContent, maxWidth: 400 }}>
+            <h3 style={{ margin: '0 0 16px' }}>Salva come proposta</h3>
+            <input
+              type="text"
+              placeholder="Nome della proposta"
+              value={propostaName}
+              onChange={(e) => setPropostaName(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px', border: '1px solid #ddd', borderRadius: 8, fontSize: 14, marginBottom: 16 }}
+            />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button style={{ ...btnStyle, flex: 1 }} onClick={() => setShowSaveProposta(false)}>Annulla</button>
+              <button style={{ ...btnStyle, flex: 1, background: '#1565c0', color: 'white', border: 'none' }} onClick={saveAsProposta}>Salva</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showFotoceramica && fotoFile && (
+        <div style={modalOverlay}>
+          <div style={{ ...modalContent, maxWidth: 1100, backgroundImage: 'url(/accessori/carrara.jpg)', backgroundSize: 'cover' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <h3 style={{ margin: 0 }}>{editingFoto ? 'Modifica fotoceramica' : 'Fotoceramica'}</h3>
+              <button style={btnSmall} onClick={() => { setShowFotoceramica(false); setFotoFile(null); setFotoPreview(null); setSelectedFotoSize(null); setEditingFoto(null); setFotoOffsetX(0); setFotoOffsetY(0); setFotoZoom(1); }}>✕</button>
+            </div>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1, background: 'rgba(255,255,255,0.9)', borderRadius: 12, padding: 20, textAlign: 'center', minHeight: 350, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 16 }}>Anteprima</div>
+                {fotoPreview && (
+                  <img 
+                    src={fotoPreview} 
+                    alt="Preview" 
+                    style={{ 
+                      maxHeight: 280, 
+                      maxWidth: '100%', 
+                      objectFit: 'contain',
+                      borderRadius: selectedFotoSize?.shape === 'oval' ? '50%' : 8,
+                    }} 
+                  />
+                )}
+              </div>
+              <div style={{ flex: 1, background: 'rgba(255,255,255,0.9)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Scegli misura</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6, maxHeight: 180, overflowY: 'auto' }}>
+                  {PREDEFINED_SIZES.map((s) => (
+                    <button 
+                      key={s.label} 
+                      style={{ 
+                        ...btnStyle, 
+                        padding: '10px 6px',
+                        fontSize: 12,
+                        background: selectedFotoSize?.label === s.label ? '#e3f2fd' : 'white',
+                        border: selectedFotoSize?.label === s.label ? '2px solid #2196f3' : '1px solid #e0e0e0',
+                      }} 
+                      onClick={() => setSelectedFotoSize(s)}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                {selectedFotoSize && (
+                  <>
+                    <div style={{ borderTop: '1px solid #eee', paddingTop: 12 }}>
+                      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>Regola posizione</div>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                        <span style={{ fontSize: 11, width: 50 }}>Sposta X</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoOffsetX(fotoOffsetX - 2)}>←</button>
+                        <span style={{ fontSize: 11, width: 30, textAlign: 'center' }}>{fotoOffsetX}</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoOffsetX(fotoOffsetX + 2)}>→</button>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                        <span style={{ fontSize: 11, width: 50 }}>Sposta Y</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoOffsetY(fotoOffsetY - 2)}>↑</button>
+                        <span style={{ fontSize: 11, width: 30, textAlign: 'center' }}>{fotoOffsetY}</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoOffsetY(fotoOffsetY + 2)}>↓</button>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <span style={{ fontSize: 11, width: 50 }}>Zoom</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoZoom(Math.max(0.5, fotoZoom - 0.1))}>-</button>
+                        <span style={{ fontSize: 11, width: 30, textAlign: 'center' }}>{Math.round(fotoZoom * 100)}%</span>
+                        <button style={{ ...btnSmall, padding: '4px 10px' }} onClick={() => setFotoZoom(Math.min(2, fotoZoom + 0.1))}>+</button>
+                      </div>
+                    </div>
+                    <button 
+                      style={{ ...btnStyle, background: '#333', color: 'white', border: 'none', width: '100%', marginTop: 8, padding: '14px' }}
+                      onClick={() => addFotoceramica(selectedFotoSize)}
+                    >
+                      {editingFoto ? 'Aggiorna' : 'Inserisci'}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {showAccessories && (
@@ -765,11 +1206,11 @@ export default function Editor() {
               </div>
             )}
             {incisioniStep === 'items' && selectedSubtype?.items && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: isFlorale ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)', gap: isFlorale ? 32 : 16 }}>
                 {selectedSubtype.items.map((item) => (
-                  <div key={item.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', background: 'white', minHeight: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: 10 }} onClick={() => { setSelectedItem(item); setIncisioniStep('size'); }}>
-                    <img src={item.imageUrl} alt={item.name} style={{ height: 80, objectFit: 'contain', marginBottom: 6 }} />
-                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 4, fontWeight: 600, fontSize: 13 }}>{item.name}</div>
+                  <div key={item.id} style={{ border: '1px solid #eee', borderRadius: 12, textAlign: 'center', cursor: 'pointer', background: 'white', minHeight: isFlorale ? 380 : 140, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: isFlorale ? 20 : 10 }} onClick={() => { setSelectedItem(item); setIncisioniStep('size'); }}>
+                    <img src={item.imageUrl} alt={item.name} style={{ height: isFlorale ? 300 : 80, objectFit: 'contain', marginBottom: 12 }} />
+                    <div style={{ background: 'rgba(255,255,255,0.9)', padding: '8px 14px', borderRadius: 4, fontWeight: 600, fontSize: 14 }}>{item.name}</div>
                   </div>
                 ))}
               </div>
@@ -837,10 +1278,44 @@ export default function Editor() {
 
       {showTemplates && (
         <div style={modalOverlay}>
-          <div style={modalContent}>
-            <h3>Proposte</h3>
-            <p>In arrivo...</p>
-            <button style={btnStyle} onClick={() => setShowTemplates(false)}>Chiudi</button>
+          <div style={{ ...modalContent, maxWidth: 900 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <h3 style={{ margin: 0 }}>Proposte</h3>
+              <button style={btnSmall} onClick={() => setShowTemplates(false)}>✕</button>
+            </div>
+            <p style={{ fontSize: 13, color: '#666', marginBottom: 16 }}>Seleziona una proposta. Potrai modificarla dopo il caricamento.</p>
+            {userProposte.length > 0 && (
+              <>
+                <div style={{ fontSize: 12, fontWeight: 600, color: '#1565c0', marginBottom: 8 }}>Le tue proposte</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 24 }}>
+                  {userProposte.map((prop) => (
+                    <div key={prop.id} style={{ border: '2px solid #1565c0', borderRadius: 12, overflow: 'hidden', cursor: 'pointer', background: 'white' }} onClick={() => loadProposta(prop)}>
+                      <div style={{ height: 100, background: '#e3f2fd', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span style={{ fontSize: 24, color: '#1565c0' }}>★</span>
+                      </div>
+                      <div style={{ padding: 12, textAlign: 'center' }}>
+                        <div style={{ fontWeight: 600, marginBottom: 4 }}>{prop.name}</div>
+                        <div style={{ fontSize: 12, color: '#888' }}>{prop.width}×{prop.height} cm</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#666', marginBottom: 8 }}>Proposte predefinite</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+              {PROPOSTE_PREDEFINITE.map((prop) => (
+                <div key={prop.id} style={{ border: '1px solid #eee', borderRadius: 12, overflow: 'hidden', cursor: 'pointer', background: 'white' }} onClick={() => loadProposta(prop)}>
+                  <div style={{ height: 100, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <img src={prop.image} alt={prop.name} style={{ maxHeight: 80, maxWidth: '90%', objectFit: 'contain' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                  </div>
+                  <div style={{ padding: 12, textAlign: 'center' }}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>{prop.name}</div>
+                    <div style={{ fontSize: 12, color: '#888' }}>{prop.width}×{prop.height} cm</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

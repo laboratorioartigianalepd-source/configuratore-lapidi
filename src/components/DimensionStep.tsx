@@ -11,8 +11,8 @@ export default function DimensionStep() {
   const [nomeDefunto, setNomeDefunto] = useState('');
   const [numeroDefunti, setNumeroDefunti] = useState(1);
   const [borchie, setBorchie] = useState(false);
-  const [width, setWidth] = useState(80);
-  const [height, setHeight] = useState(70);
+  const [width, setWidth] = useState(13);
+  const [height, setHeight] = useState(18);
 
   const handleConfirm = async () => {
     if (!nomeDefunto.trim()) {
