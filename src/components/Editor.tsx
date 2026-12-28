@@ -346,6 +346,8 @@ const shouldShowCrosshair = (name?: string) => {
 
 const isIncasso = (name?: string) => name?.startsWith('INCA');
 
+const engravedShadow = '1px 1px 0 rgba(255,255,255,0.4), -1px -1px 0 rgba(0,0,0,0.3), 2px 2px 4px rgba(0,0,0,0.15)';
+
 function applyMask(imageSrc: string, shape: 'rect' | 'oval', w: number, h: number, offsetX = 0, offsetY = 0, zoom = 1): Promise<string> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -913,8 +915,20 @@ export default function Editor() {
                 onPointerDown={(e) => handlePointerDown(e, obj.id)}
                 onDoubleClick={(e) => handleDoubleClick(e, obj.id)}
               >
-                {obj.nome && <div style={{ fontSize: (obj.fontSizeCm || 2.5) * scale, whiteSpace: 'pre-line' }}>{obj.nome}</div>}
-                {obj.date && <div style={{ fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, whiteSpace: 'pre-line' }}>{obj.date}</div>}
+                {obj.nome && (
+                  <div style={{ 
+                    fontSize: (obj.fontSizeCm || 2.5) * scale, 
+                    whiteSpace: 'pre-line',
+                    textShadow: engravedShadow,
+                  }}>{obj.nome}</div>
+                )}
+                {obj.date && (
+                  <div style={{ 
+                    fontSize: (obj.dateSizeCm || (obj.fontSizeCm || 2.5) * dateScale) * scale, 
+                    whiteSpace: 'pre-line',
+                    textShadow: engravedShadow,
+                  }}>{obj.date}</div>
+                )}
                 {isSelected && (
                   <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
                     <button style={{ padding: '8px 12px', border: '1px solid #ddd', borderRadius: 6, background: '#f8f8f8', cursor: 'pointer', fontSize: 18 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); duplicateSelected(); }} title="Duplica">⧉</button>
