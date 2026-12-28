@@ -1,18 +1,11 @@
 import { create } from 'zustand';
 
-export type Step = 'type' | 'dimensions' | 'material' | 'editor';
+export type Step = 'tombType' | 'dimensions' | 'material' | 'editor';
 
 export interface ProjectInfo {
   nomeDefunto: string;
-  numeroDefunti?: number;
-  borchie?: boolean;
-}
-
-export interface Material {
-  id: string;
-  name: string;
-  color: string;
-  pricePerM2?: number;
+  numeroDefunti: number;
+  borchie: boolean;
 }
 
 export interface CanvasObject {
@@ -23,19 +16,27 @@ export interface CanvasObject {
   text?: string;
   nome?: string;
   date?: string;
-  fontFamily?: string;
   fontSizeCm?: number;
   dateSizeCm?: number;
+  fontFamily?: string;
   color?: string;
   align?: 'left' | 'center' | 'right';
   imageUrl?: string;
   fixedHeightPx?: number;
+  fixedWidthPx?: number;
   lockedSize?: boolean;
   accessoryName?: string;
-  scaleX?: number;
-  rotation?: number;
   sizeLabel?: string;
+  scaleX?: number;
   scaleXPercent?: number;
+  rotation?: number;
+}
+
+export interface Material {
+  id: string;
+  name: string;
+  color: string;
+  pricePerM2: number;
 }
 
 interface Store {
@@ -45,26 +46,23 @@ interface Store {
   objects: CanvasObject[];
   totalPrice: number;
   projectInfo: ProjectInfo | null;
-  tombType: 'parete' | 'terra' | null;
+  tombType: 'lastra' | 'terra' | null;
   tombModel: string | null;
-  tombSize: { ground: string; headstone: { w: number; h: number } } | null;
-
-  setStep: (step: Step) => void;
   setProjectInfo: (info: ProjectInfo) => void;
   setDimensions: (dimensions: { width: number; height: number }) => void;
   setMaterial: (material: Material) => void;
+  setStep: (step: Step) => void;
+  setTombType: (type: 'lastra' | 'terra' | null) => void;
+  setTombModel: (model: string | null) => void;
   addObject: (obj: CanvasObject) => void;
   updateObject: (id: string, updates: Partial<CanvasObject>) => void;
   removeObject: (id: string) => void;
-  setTombType: (type: 'parete' | 'terra' | null) => void;
-  setTombModel: (model: string | null) => void;
-  setTombSize: (size: any) => void;
   recalculatePrice: () => void;
   reset: () => void;
 }
 
 export const useConfiguratorStore = create<Store>((set, get) => ({
-  step: 'type',
+  step: 'tombType',
   dimensions: null,
   material: null,
   objects: [],
@@ -72,12 +70,18 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
   projectInfo: null,
   tombType: null,
   tombModel: null,
-  tombSize: null,
+
+  setProjectInfo: (info) => set({ projectInfo: info }),
+
+  setDimensions: (dimensions) => set({ dimensions }),
+
+  setMaterial: (material) => set({ material }),
 
   setStep: (step) => set({ step }),
-  setProjectInfo: (info) => set({ projectInfo: info }),
-  setDimensions: (dimensions) => set({ dimensions }),
-  setMaterial: (material) => set({ material }),
+
+  setTombType: (type) => set({ tombType: type }),
+
+  setTombModel: (model) => set({ tombModel: model }),
 
   addObject: (obj) => {
     set((state) => ({ objects: [...state.objects, obj] }));
@@ -96,10 +100,6 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
     get().recalculatePrice();
   },
 
-  setTombType: (type) => set({ tombType: type }),
-  setTombModel: (model) => set({ tombModel: model }),
-  setTombSize: (size) => set({ tombSize: size }),
-
   recalculatePrice: () => {
     const { objects } = get();
     let total = 0;
@@ -107,25 +107,34 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
       if (obj.type === 'text' && obj.nome) {
         const letters = obj.nome.replace(/\s/g, '').length;
         const height = obj.fontSizeCm || 2.5;
-        total += letters * (height < 2 ? 8 : 12);
+        const pricePerLetter = height < 2 ? 2.5 : 4;
+        total += letters * pricePerLetter;
       }
       if (obj.type === 'image' && obj.accessoryName) {
-        total += 15;
+        if (obj.accessoryName.startsWith('INCA')) total += 45;
+        else if (obj.accessoryName.startsWith('CRO')) total += 35;
+        else if (obj.accessoryName.startsWith('MAD') || obj.accessoryName.startsWith('CRI') || obj.accessoryName.startsWith('ANG') || obj.accessoryName.startsWith('SAN')) total += 55;
+        else if (obj.accessoryName.startsWith('FLOR')) total += 25;
+        else if (obj.accessoryName.startsWith('FREG')) total += 20;
+        else if (obj.accessoryName.startsWith('IMM')) total += 30;
+        else if (obj.accessoryName === 'Fotoceramica') total += 80;
+        else if (obj.accessoryName.toLowerCase().includes('vaso')) total += 40;
+        else if (obj.accessoryName.toLowerCase().includes('lumino')) total += 35;
+        else if (obj.accessoryName === 'Borchia') total += 5;
+        else total += 30;
       }
     });
     set({ totalPrice: total });
   },
 
-  reset: () =>
-    set({
-      step: 'type',
-      dimensions: null,
-      material: null,
-      objects: [],
-      totalPrice: 0,
-      projectInfo: null,
-      tombType: null,
-      tombModel: null,
-      tombSize: null,
-    }),
+  reset: () => set({
+    step: 'tombType',
+    dimensions: null,
+    material: null,
+    objects: [],
+    totalPrice: 0,
+    projectInfo: null,
+    tombType: null,
+    tombModel: null,
+  }),
 }));
