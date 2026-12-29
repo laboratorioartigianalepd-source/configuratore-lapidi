@@ -36,6 +36,7 @@ export interface Material {
   id: string;
   name: string;
   color: string;
+  texture?: string;
   pricePerLetter: number;
   pricePerLetterSmall: number;
 }
@@ -47,12 +48,12 @@ interface Store {
   objects: CanvasObject[];
   totalPrice: number;
   projectInfo: ProjectInfo | null;
-  tombType: 'parete' | 'terra' | null;
+  tombType: 'parete' | 'terra' | 'lastra' | null;
   tombModel: string | null;
   setProjectInfo: (info: ProjectInfo) => void;
   setDimensions: (dimensions: { width: number; height: number }) => void;
   setMaterial: (material: Material) => void;
-  setTombType: (type: 'parete' | 'terra') => void;
+  setTombType: (type: 'parete' | 'terra' | 'lastra') => void;
   setTombModel: (model: string) => void;
   addObject: (obj: CanvasObject) => void;
   updateObject: (id: string, updates: Partial<CanvasObject>) => void;
