@@ -30,6 +30,7 @@ export interface CanvasObject {
   rotation?: number;
   scaleXPercent?: number;
   separated?: boolean;
+  [key: string]: any;
 }
 
 export interface Material {
@@ -39,6 +40,7 @@ export interface Material {
   texture?: string;
   pricePerLetter: number;
   pricePerLetterSmall: number;
+  [key: string]: any;
 }
 
 interface Store {
