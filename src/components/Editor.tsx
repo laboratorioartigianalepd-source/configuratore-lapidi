@@ -73,7 +73,7 @@ const INCA_MULTIPLIERS: Record<string, number> = {
   'INCA22': 1.0,
   'INCA23': 1.0,
   'INCA24': 3.2,
-  'INCA25': 1.0,
+  'INCA25': 2.0,
   'INCA26': 1.0,
   'INCA27': 1.0,
   'INCA28': 1.0,
@@ -199,8 +199,8 @@ const IMAGE_COLORS = [
   { name: 'Azzurro', color: '#29B6F6' },
 ];
 
-const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,24,25,27,35];
-const florBasso = [15,16,17,18,19,20,21,22,26,28,29,30,31,32,33,34,36];
+const florInciso = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,23,24,25,27,];
+const florBasso = [15,16,17,18,19,20,21,22,26,28,29,30,31,32,33,34,35,36,37];
 
 const generateFlorItems = (numbers: number[]) => {
   const items: { id: string; name: string; imageUrl: string }[] = [];
