@@ -37,9 +37,10 @@ export interface Material {
   id: string;
   name: string;
   color: string;
+  pricePerM2: number;
   texture?: string;
-  pricePerLetter: number;
-  pricePerLetterSmall: number;
+  pricePerLetter?: number;
+  pricePerLetterSmall?: number;
   [key: string]: any;
 }
 
@@ -118,7 +119,7 @@ export const useConfiguratorStore = create<Store>((set, get) => ({
     objects.forEach((obj) => {
       if (obj.type === 'text' && obj.nome) {
         const letters = obj.nome.replace(/\s/g, '').length;
-        const pricePerLetter = (obj.fontSizeCm || 2.5) < 2 ? material.pricePerLetterSmall : material.pricePerLetter;
+        const pricePerLetter = (obj.fontSizeCm || 2.5) < 2 ? (material.pricePerLetterSmall || 0) : (material.pricePerLetter || 0);
         total += letters * pricePerLetter;
       }
     });
