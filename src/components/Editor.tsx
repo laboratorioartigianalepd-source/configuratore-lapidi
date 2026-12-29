@@ -1082,11 +1082,6 @@ export default function Editor() {
                   onPointerDown={(e: any) => handlePointerDown(e, obj.id)}
                   onDoubleClick={(e: any) => handleDoubleClick(e, obj.id)}
                 />
-                {obj.sizeLabel && isIncasso(obj.accessoryName) && (
-                  <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 10, color: '#555', background: 'rgba(255,255,255,0.9)', padding: '3px 6px', borderRadius: 4, fontWeight: 500, pointerEvents: 'none', textAlign: 'center', lineHeight: 1.2 }}>
-                    {obj.accessoryName}<br/>{obj.sizeLabel}
-                  </div>
-                )}
                 {isSelected && (
                   <>
                     <div style={{ position: 'absolute', top: -42, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, background: 'white', padding: '6px 8px', borderRadius: 8, boxShadow: '0 3px 12px rgba(0,0,0,0.2)', zIndex: 100 }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
