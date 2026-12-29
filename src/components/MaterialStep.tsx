@@ -1,140 +1,50 @@
-import { create } from 'zustand';
+import { useConfiguratorStore } from '../store/useConfiguratorStore';
+import type { Material } from '../store/useConfiguratorStore';
 
-export type Step = 'tombType' | 'dimensions' | 'material' | 'editor';
+const MATERIALS: Material[] = [
+  { id: 'carrara', name: 'Marmo Carrara', color: '#f5f5f0', pricePerM2: 0 },
+  { id: 'botticino', name: 'Botticino', color: '#f0e6d3', pricePerM2: 0 },
+  { id: 'serizzo', name: 'Serizzo', color: '#8a8a8a', pricePerM2: 0 },
+  { id: 'nero', name: 'Nero Assoluto', color: '#1a1a1a', pricePerM2: 0 },
+  { id: 'rosso', name: 'Rosso Verona', color: '#8b3a3a', pricePerM2: 0 },
+  { id: 'travertino', name: 'Travertino', color: '#e8dcc8', pricePerM2: 0 },
+];
 
-export interface ProjectInfo {
-  nomeDefunto: string;
-  numeroDefunti: number;
-  borchie: boolean;
+export default function MaterialStep() {
+  const { setMaterial, setStep } = useConfiguratorStore();
+
+  const select = (mat: Material) => {
+    setMaterial(mat);
+    setStep('editor');
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#f5f5f5', padding: 40 }}>
+      <img src="/logo.png" alt="Logo" style={{ height: 60, marginBottom: 24 }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+      <h2 style={{ marginBottom: 8 }}>Scegli finitura</h2>
+      <p style={{ color: '#666', marginBottom: 32 }}>Seleziona il tipo di marmo</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, maxWidth: 700 }}>
+        {MATERIALS.map((mat) => (
+          <div
+            key={mat.id}
+            onClick={() => select(mat)}
+            style={{
+              background: 'white',
+              borderRadius: 12,
+              padding: 20,
+              cursor: 'pointer',
+              border: '2px solid transparent',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#2196f3'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.transform = 'none'; }}
+          >
+            <div style={{ width: '100%', height: 80, background: mat.color, borderRadius: 8, marginBottom: 12, border: '1px solid #eee' }} />
+            <div style={{ fontWeight: 600, fontSize: 15 }}>{mat.name}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
-
-export interface CanvasObject {
-  id: string;
-  type: 'text' | 'image';
-  x: number;
-  y: number;
-  nome?: string;
-  date?: string;
-  fontSizeCm?: number;
-  dateSizeCm?: number;
-  color?: string;
-  fontFamily?: string;
-  align?: 'left' | 'center' | 'right';
-  imageUrl?: string;
-  fixedHeightPx?: number;
-  fixedWidthPx?: number;
-  lockedSize?: boolean;
-  accessoryName?: string;
-  sizeLabel?: string;
-  scaleX?: number;
-  rotation?: number;
-  scaleXPercent?: number;
-  separated?: boolean;
-  [key: string]: any;
-}
-
-export interface Material {
-  id: string;
-  name: string;
-  color: string;
-  pricePerM2: number;
-  texture?: string;
-  pricePerLetter?: number;
-  pricePerLetterSmall?: number;
-  [key: string]: any;
-}
-
-interface Store {
-  step: Step;
-  dimensions: { width: number; height: number } | null;
-  material: Material | null;
-  objects: CanvasObject[];
-  totalPrice: number;
-  projectInfo: ProjectInfo | null;
-  tombType: 'parete' | 'terra' | 'lastra' | null;
-  tombModel: string | null;
-  setProjectInfo: (info: ProjectInfo) => void;
-  setDimensions: (dimensions: { width: number; height: number }) => void;
-  setMaterial: (material: Material) => void;
-  setTombType: (type: 'parete' | 'terra' | 'lastra') => void;
-  setTombModel: (model: string) => void;
-  addObject: (obj: CanvasObject) => void;
-  updateObject: (id: string, updates: Partial<CanvasObject>) => void;
-  removeObject: (id: string) => void;
-  setStep: (step: Step) => void;
-  recalculatePrice: () => void;
-  reset: () => void;
-}
-
-export const useConfiguratorStore = create<Store>((set, get) => ({
-  step: 'tombType',
-  dimensions: null,
-  material: null,
-  objects: [],
-  totalPrice: 0,
-  projectInfo: null,
-  tombType: null,
-  tombModel: null,
-
-  setProjectInfo: (info) => set({ projectInfo: info }),
-
-  setDimensions: (dimensions) => set({ dimensions }),
-
-  setMaterial: (material) => set({ material }),
-
-  setTombType: (type) => set({ tombType: type }),
-
-  setTombModel: (model) => set({ tombModel: model }),
-
-  addObject: (obj) => {
-    set((state) => ({ objects: [...state.objects, obj] }));
-    get().recalculatePrice();
-  },
-
-  updateObject: (id, updates) => {
-    set((state) => ({
-      objects: state.objects.map((obj) =>
-        obj.id === id ? { ...obj, ...updates } : obj
-      ),
-    }));
-    get().recalculatePrice();
-  },
-
-  removeObject: (id) => {
-    set((state) => ({
-      objects: state.objects.filter((obj) => obj.id !== id),
-    }));
-    get().recalculatePrice();
-  },
-
-  setStep: (step) => set({ step }),
-
-  recalculatePrice: () => {
-    const { objects, material } = get();
-    if (!material) {
-      set({ totalPrice: 0 });
-      return;
-    }
-    let total = 0;
-    objects.forEach((obj) => {
-      if (obj.type === 'text' && obj.nome) {
-        const letters = obj.nome.replace(/\s/g, '').length;
-        const pricePerLetter = (obj.fontSizeCm || 2.5) < 2 ? (material.pricePerLetterSmall || 0) : (material.pricePerLetter || 0);
-        total += letters * pricePerLetter;
-      }
-    });
-    set({ totalPrice: total });
-  },
-
-  reset: () =>
-    set({
-      step: 'tombType',
-      dimensions: null,
-      material: null,
-      objects: [],
-      totalPrice: 0,
-      projectInfo: null,
-      tombType: null,
-      tombModel: null,
-    }),
-}));

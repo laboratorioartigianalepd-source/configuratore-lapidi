@@ -376,7 +376,6 @@ const shouldShowCrosshair = (name?: string, separated?: boolean) => {
          name === 'Fotoceramica';
 };
 
-const isIncasso = (name?: string) => name?.startsWith('INCA');
 
 const engravedShadow = '0.5px 0.5px 0 rgba(255,255,255,0.3), -0.5px -0.5px 0 rgba(0,0,0,0.2)';
 
