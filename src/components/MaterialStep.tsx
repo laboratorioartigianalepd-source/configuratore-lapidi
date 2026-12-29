@@ -5,7 +5,7 @@ const MATERIALS: Material[] = [
   { id: 'carrara', name: 'Marmo Carrara', color: '#f5f5f0', pricePerM2: 0 },
   { id: 'botticino', name: 'Botticino', color: '#f0e6d3', pricePerM2: 0 },
   { id: 'serizzo', name: 'Serizzo', color: '#8a8a8a', pricePerM2: 0 },
-  { id: 'nero', name: 'Nero Assoluto', color: '#1a1a1a', pricePerM2: 0 },
+  { id: 'nero', name: 'Nero Assoluta', color: '#1a1a1a', pricePerM2: 0 },
   { id: 'rosso', name: 'Rosso Verona', color: '#8b3a3a', pricePerM2: 0 },
   { id: 'travertino', name: 'Travertino', color: '#e8dcc8', pricePerM2: 0 },
 ];
