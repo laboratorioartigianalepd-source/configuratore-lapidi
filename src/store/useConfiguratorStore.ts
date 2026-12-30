@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type Step = 'tombType' | 'dimensions' | 'material' | 'editor';
+export type Step = 'tombType' | 'dimensions' | 'tombModel' | 'material' | 'editor';
 
 export interface ProjectInfo {
   nomeDefunto: string;

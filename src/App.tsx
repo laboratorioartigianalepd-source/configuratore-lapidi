@@ -5,6 +5,7 @@ import { useConfiguratorStore } from './store/useConfiguratorStore';
 import { initUserIfNeeded } from './hooks/useUserLimits';
 import TypeSelector from './components/TypeSelector';
 import DimensionsStep from './components/DimensionsStep';
+import TombModelStep from './components/TombModelStep';
 import MaterialStep from './components/MaterialStep';
 import Editor from './components/Editor';
 import Login from './components/Login';
@@ -41,6 +42,7 @@ export default function App() {
     <div>
       {step === 'tombType' && <TypeSelector />}
       {step === 'dimensions' && <DimensionsStep />}
+      {step === 'tombModel' && <TombModelStep />}
       {step === 'material' && <MaterialStep />}
       {step === 'editor' && <Editor />}
     </div>

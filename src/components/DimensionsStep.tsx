@@ -36,7 +36,11 @@ export default function DimensionsStep() {
       numeroDefunti,
       borchie,
     });
-    setStep('material');
+    if (tombType === 'terra') {
+  setStep('tombModel');
+} else {
+  setStep('material');
+};
   };
 
   return (
